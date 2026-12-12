@@ -1,5 +1,5 @@
 // data-resume.js - Firestore + Cloudinary access for uploaded resume files.
-// The 4 built-in resumes hard-coded in index.html's <select> are static
+// The built-in resume documents hard-coded in index.html's <select> are static
 // assets, not managed here - only owner-uploaded resumes are persisted.
 // Loaded via dynamic import() from resume.js (kept a classic script so its
 // functions remain reachable from inline onclick="" attributes in HTML).
