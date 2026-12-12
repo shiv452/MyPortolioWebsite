@@ -31,6 +31,8 @@
         rel="stylesheet">
 
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="assistant.css">
+    <link rel="stylesheet" href="mascot.css">
 
     <title>Shivam Goyal | Software Engineer in Test</title>
 </head>
@@ -808,6 +810,7 @@
                         <div></div>
                         <div></div>
                         <div></div>
+                        <div></div>
                     </div>
 
                 <input type="text" id="award-title" placeholder="Award Title *">
@@ -1048,6 +1051,61 @@
         </div>
     </div>
 
+    <!-- ========== PORTFOLIO AI ASSISTANT ========== -->
+    <div class="assistant-widget">
+        <div class="assistant-panel" id="assistantPanel" role="dialog" aria-label="Portfolio AI assistant"
+            aria-hidden="true">
+            <div class="assistant-header">
+                <div class="assistant-profile">
+                    <span class="assistant-avatar"><i class="fas fa-wand-magic-sparkles"></i></span>
+                    <div>
+                        <strong>Portfolio Guide</strong>
+                        <small><span></span> Portfolio assistant</small>
+                    </div>
+                </div>
+                <button type="button" id="assistantClose" class="assistant-close" aria-label="Close assistant">
+                    <i class="fas fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="assistant-messages" id="assistantMessages" aria-live="polite">
+                <div class="assistant-message assistant-message-assistant">
+                    <span class="assistant-message-label">Portfolio Guide</span>
+                    <div class="assistant-bubble">Hi! Ask me about Shivam’s experience, automation skills, projects, education, or how to get in touch.</div>
+                </div>
+                <div class="assistant-suggestions" aria-label="Suggested questions">
+                    <button type="button" data-assistant-question="What are Shivam’s strongest skills?">Strongest skills</button>
+                    <button type="button" data-assistant-question="Tell me about his Finastra experience">Finastra experience</button>
+                    <button type="button" data-assistant-question="Show his key projects">Key projects</button>
+                </div>
+            </div>
+
+            <form class="assistant-form" id="assistantForm">
+                <input id="assistantInput" type="text" maxlength="800"
+                    placeholder="Ask about Shivam’s portfolio…" autocomplete="off" aria-label="Message">
+                <button type="submit" aria-label="Send message"><i class="fas fa-arrow-up"></i></button>
+            </form>
+        </div>
+
+        <button type="button" id="assistantLauncher" class="assistant-launcher" aria-label="Open portfolio AI assistant"
+            aria-expanded="false">
+            <span class="guide-mascot" aria-hidden="true">
+                <span class="mascot-antenna"><span></span></span>
+                <span class="mascot-head">
+                    <span class="mascot-ear mascot-ear-left"></span>
+                    <span class="mascot-ear mascot-ear-right"></span>
+                    <span class="mascot-face">
+                        <span class="mascot-eye mascot-eye-left"><span></span></span>
+                        <span class="mascot-eye mascot-eye-right"><span></span></span>
+                        <span class="mascot-mouth"></span>
+                    </span>
+                </span>
+                <span class="mascot-shadow"></span>
+            </span>
+            <span class="assistant-launcher-label">Ask Portfolio Guide</span>
+        </button>
+    </div>
+
     <!-- ======= JS Script =========== -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
         crossorigin="anonymous" referrerpolicy="no-referrer" />
@@ -1071,6 +1129,8 @@
     <!-- Firebase Auth: admin sign-in, toggles body.is-admin -->
     <script type="module" src="/JavaScript/auth.js"></script>
     <script>/* All JS has been moved to external files under /JavaScript/ folder */</script>
+    <!-- Portfolio AI assistant -->
+    <script src="/JavaScript/assistant.js"></script>
 
 </body>
 
