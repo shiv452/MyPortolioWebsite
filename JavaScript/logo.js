@@ -24,5 +24,8 @@
     // Scroll to top on logo click
     logo.addEventListener('click', function () {
         window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (typeof window.replayLogoIntro === 'function') {
+            window.replayLogoIntro();
+        }
     });
 })();
