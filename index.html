@@ -33,11 +33,30 @@
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="assistant.css">
     <link rel="stylesheet" href="mascot.css">
+    <link rel="stylesheet" href="logo-intro.css">
 
     <title>Shivam Goyal | Software Engineer in Test</title>
 </head>
 
 <body>
+    <!-- ===== CINEMATIC LOGO INTRO ===== -->
+    <div class="logo-intro" id="logoIntro" role="dialog" aria-label="Welcome to Shivam Goyal's portfolio" aria-modal="true">
+        <div class="logo-intro-orbit" aria-hidden="true"></div>
+        <div class="logo-intro-scan" aria-hidden="true"></div>
+        <div class="logo-intro-particles" id="logoIntroParticles" aria-hidden="true"></div>
+        <div class="logo-intro-inner">
+            <div class="logo-intro-mark">
+                <img src="/Images/website_images/logo.png" alt="Shivam Goyal logo">
+            </div>
+            <div class="logo-intro-name"><span>Shivam Goyal</span></div>
+            <div class="logo-intro-role">Software Engineer in Test</div>
+            <div class="logo-intro-progress" aria-hidden="true"><span></span></div>
+        </div>
+        <div class="logo-intro-actions">
+            <button type="button" class="logo-intro-skip" id="logoIntroSkip">Skip intro</button>
+        </div>
+    </div>
+
     <!-- Scroll progress bar -->
     <div class="scrollprogressbar"></div>
 
@@ -1131,6 +1150,9 @@
     <script>/* All JS has been moved to external files under /JavaScript/ folder */</script>
     <!-- Portfolio AI assistant -->
     <script src="/JavaScript/assistant.js"></script>
+
+    <!-- Cinematic logo intro -->
+    <script src="/JavaScript/logo-intro.js"></script>
 
 </body>
 
