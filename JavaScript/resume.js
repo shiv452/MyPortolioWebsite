@@ -18,34 +18,28 @@ async function downloadResume() {
 
     var selectedOption = select.options[select.selectedIndex];
     var baseName = selectedOption ? selectedOption.textContent.trim() : 'resume';
-    var filename = baseName.replace(/[\\/:*?"<>|]/g, '-') + '.pdf';
+    var safeName = baseName.replace(/[\\/:*?"<>|]/g, '-');
 
+    // Use the original Cloudinary secure_url. Rewriting delivery transformations
+    // or fetching a Cloudinary PDF as a Blob can create 401/CORS failures.
     var href = selected;
-    if (href.indexOf('res.cloudinary.com') !== -1 && href.indexOf('/upload/') !== -1) {
-        href = href.replace('/upload/', '/upload/fl_attachment/');
+
+    var link = document.createElement('a');
+    link.href = href;
+    link.rel = 'noopener';
+
+    var lowerName = safeName.toLowerCase();
+    if (href.indexOf('data:application/pdf') === 0 || href.indexOf(location.origin) === 0 || href.indexOf('/') === 0) {
+        link.download = lowerName.endsWith('.pdf') ? safeName : safeName + '.pdf';
+    } else {
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
     }
 
-    try {
-        var response = await fetch(href, { mode: 'cors' });
-        if (!response.ok) throw new Error('Download request failed');
-        var blob = await response.blob();
-        blob = new Blob([blob], { type: 'application/pdf' });
-        var objectUrl = URL.createObjectURL(blob);
-        var link = document.createElement('a');
-        link.href = objectUrl;
-        link.download = filename;
-        link.rel = 'noopener';
-        document.body.appendChild(link);
-        link.click();
-        setTimeout(function () {
-            document.body.removeChild(link);
-            URL.revokeObjectURL(objectUrl);
-        }, 1000);
-        showToast('Resume download started', 'success');
-    } catch (error) {
-        window.open(href, '_blank', 'noopener,noreferrer');
-        showToast('Resume opened in a new tab', 'info');
-    }
+    document.body.appendChild(link);
+    link.click();
+    setTimeout(function () { document.body.removeChild(link); }, 100);
+    showToast('Resume download started', 'success');
 }
 
 // Builds a <option> for an uploaded (Firestore-backed) resume - also used
@@ -97,8 +91,8 @@ function buildResumeOption(p) {
             }
             var file = e.target.files[0];
             if (!file) return;
-            if (file.size > 8 * 1024 * 1024) {
-                showToast('File too large (max 8 MB)', 'error'); this.value = ''; return;
+            if (file.size > 750 * 1024) {
+                showToast('PDF too large (max 750 KB for direct storage)', 'error'); this.value = ''; return;
             }
             var name = file.name.replace(/\.pdf$/i, '');
             this.value = '';
@@ -176,7 +170,12 @@ function deleteUploadResume() {
         Array.from(sel.options).forEach(function (opt) {
             if (opt.value && hidden.indexOf(opt.value) !== -1) opt.remove();
         });
-        data.files.forEach(function (f) { sel.appendChild(buildResumeOption(f)); });
+        data.files.forEach(function (f) {
+            if (f.fileUrl && /^https?:\/\//i.test(f.fileUrl) && /res\.cloudinary\.com/i.test(f.fileUrl) && /\.pdf(?:\?|$)/i.test(f.fileUrl)) {
+                return;
+            }
+            sel.appendChild(buildResumeOption(f));
+        });
     }).catch(function () {
         // Offline or Firestore error - just the static built-in options remain
     });
