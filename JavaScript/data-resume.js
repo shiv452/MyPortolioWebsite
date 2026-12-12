@@ -26,6 +26,19 @@ export function deleteResumeFileDoc(id) {
     return deleteDoc(doc(db, 'resumeFiles', id));
 }
 
+export async function getHiddenResumeFiles() {
+    var snap = await getDocs(collection(db, 'hiddenResumeFiles'));
+    return snap.docs.map(function (d) { return d.data().fileUrl; }).filter(Boolean);
+}
+
+export async function hideStaticResume(fileUrl) {
+    var ref = await addDoc(collection(db, 'hiddenResumeFiles'), {
+        fileUrl: fileUrl,
+        hiddenAt: serverTimestamp()
+    });
+    return ref.id;
+}
+
 export async function uploadResumeFile(file) {
     var form = new FormData();
     form.append('file', file);

@@ -2,7 +2,7 @@ rules_version = '2';
 // Paste this into: Firebase Console -> Firestore Database -> Rules tab -> Publish.
 // No CLI deploy is used since this project has no npm/build tooling.
 //
-// Every collection (projects, certificates, awards, resumeFiles, profile) follows
+// Every collection (projects, certificates, awards, resumeFiles, hiddenResumeFiles, profile) follows
 // the same policy: public read, write only from a signed-in account. There is no
 // public sign-up flow anywhere in the app, so "signed in" already means "the owner".
 service cloud.firestore {
