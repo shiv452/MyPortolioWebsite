@@ -8,9 +8,7 @@
 // Requires Typed.js (loaded via CDN before this file)
 new Typed('.typed-role', {
     strings: [
-        'Software Engineer in Test',
-        'QA Automation Engineer',
-        'Data Science Enthusiast',
+        'SDET/QA at Finastra',
         'Product Management Enthusiast'
     ],
     typeSpeed: 55,

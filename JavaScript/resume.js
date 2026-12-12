@@ -1,8 +1,10 @@
 // =========================================
 // resume.js - Resume download + custom resume upload manager
 // downloadResume() is called form HTML onclick attribute
-// Uploaded resumes persist via Firestore + Cloudinary; the 4 built-in
+// Uploaded resumes persist via Firestore + Cloudinary; the built-in
 // resumes hard-coded in index.html's <select> are static, not editable.
+// Loaded via dynamic import() from resume.js (kept a classic script so its
+// functions remain reachable from inline onclick="" attributes in HTML).
 // =========================================
 
 // ========= DOWNLOAD
