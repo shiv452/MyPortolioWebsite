@@ -8,28 +8,44 @@
 // =========================================
 
 // ========= DOWNLOAD
-function downloadResume() {
-    const selected = document.getElementById('resumeSelect').value;
+async function downloadResume() {
+    var select = document.getElementById('resumeSelect');
+    var selected = select ? select.value : '';
     if (!selected) {
-        alert('Please select a resume first');
+        showToast('Please select a resume first', 'error');
         return;
     }
 
-    // Cloudinary-hosted files need fl_attachment to force a real download -
-    // browsers otherwise ignore the `download` attribute on cross-origin
-    // links and just navigate to the PDF inline instead.
+    var selectedOption = select.options[select.selectedIndex];
+    var baseName = selectedOption ? selectedOption.textContent.trim() : 'resume';
+    var filename = baseName.replace(/[\\/:*?"<>|]/g, '-') + '.pdf';
+
     var href = selected;
     if (href.indexOf('res.cloudinary.com') !== -1 && href.indexOf('/upload/') !== -1) {
         href = href.replace('/upload/', '/upload/fl_attachment/');
     }
 
-    const filename = selected.split('/').pop().split('?')[0];
-    const link = document.createElement('a');
-    link.href = href;
-    link.download = filename;
-    document.body.appendChild(link);
-    link.click();
-    setTimeout(function () { document.body.removeChild(link); }, 100);
+    try {
+        var response = await fetch(href, { mode: 'cors' });
+        if (!response.ok) throw new Error('Download request failed');
+        var blob = await response.blob();
+        blob = new Blob([blob], { type: 'application/pdf' });
+        var objectUrl = URL.createObjectURL(blob);
+        var link = document.createElement('a');
+        link.href = objectUrl;
+        link.download = filename;
+        link.rel = 'noopener';
+        document.body.appendChild(link);
+        link.click();
+        setTimeout(function () {
+            document.body.removeChild(link);
+            URL.revokeObjectURL(objectUrl);
+        }, 1000);
+        showToast('Resume download started', 'success');
+    } catch (error) {
+        window.open(href, '_blank', 'noopener,noreferrer');
+        showToast('Resume opened in a new tab', 'info');
+    }
 }
 
 // Builds a <option> for an uploaded (Firestore-backed) resume - also used
@@ -37,7 +53,7 @@ function downloadResume() {
 function buildResumeOption(p) {
     var opt = document.createElement('option');
     opt.value = p.fileUrl;
-    opt.textContent = p.name + ' (uploaded)';
+    opt.textContent = p.name;
     opt.dataset.uploaded = '1';
     if (p.id) opt.dataset.id = p.id;
     return opt;
@@ -47,22 +63,38 @@ function buildResumeOption(p) {
 (function () {
     var sel = document.getElementById('resumeSelect');
 
+    var hiddenResumes = [];
+    try { hiddenResumes = JSON.parse(localStorage.getItem('hiddenStaticResumes') || '[]'); } catch (e) {}
+    if (sel) {
+        Array.from(sel.options).forEach(function (opt) {
+            if (opt.value && hiddenResumes.indexOf(opt.value) !== -1) opt.remove();
+        });
+    }
+
     function syncDeleteBtn() {
         var btn = document.getElementById('resumeDeleteBtn');
         if (!btn || !sel) return;
         var opt = sel.options[sel.selectedIndex];
-        // Only uploaded (Firestore-backed) resumes are deletable, not the
-        // built-in static ones - they share the same <option> value shape,
-        // so this is what actually distinguishes them.
-        btn.style.display = (opt && opt.dataset.uploaded === '1') ? 'flex' : 'none';
+        var isAdmin = document.body.classList.contains('is-admin');
+        var canDelete = isAdmin && opt && opt.value && opt.index > 0;
+        btn.style.display = canDelete ? 'flex' : 'none';
+        btn.disabled = !canDelete;
     }
 
     if (sel) sel.addEventListener('change', syncDeleteBtn);
+
+    var authObserver = new MutationObserver(syncDeleteBtn);
+    authObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
     syncDeleteBtn();
 
     var uploadInput = document.getElementById('resumeUploadInput');
     if (uploadInput) {
         uploadInput.addEventListener('change', function (e) {
+            if (!document.body.classList.contains('is-admin')) {
+                showToast('Sign in as admin to upload resumes', 'error');
+                this.value = '';
+                return;
+            }
             var file = e.target.files[0];
             if (!file) return;
             if (file.size > 8 * 1024 * 1024) {
@@ -94,22 +126,35 @@ function buildResumeOption(p) {
 
 //=========== Delete Resume (Firestore + Cloudinary) =======
 function deleteUploadResume() {
+    if (!document.body.classList.contains('is-admin')) {
+        showToast('Sign in as admin to delete resumes', 'error');
+        return;
+    }
+
     var sel = document.getElementById('resumeSelect');
     if (!sel) return;
     var opt = sel.options[sel.selectedIndex];
-    if (!opt || opt.dataset.uploaded !== '1') return;
+    if (!opt || !opt.value) return;
 
-    var name = opt.textContent.replace(/\s*\(uploaded\)$/, '');
-    if (!confirm('Remove "' + name + '" from the list?')) return;
+    var name = opt.textContent.trim();
+    if (!confirm('Remove "' + name + '" from the resume list?')) return;
 
     var id = opt.dataset.id;
+    var isUploaded = opt.dataset.uploaded === '1';
+
+    if (!isUploaded) {
+        import('/JavaScript/data-resume.js')
+            .then(function (m) { return m.hideStaticResume(opt.value); })
+            .catch(function () { showToast('Removed for this session, but server sync failed.', 'error'); });
+    }
+
     opt.remove();
     sel.value = '';
     var btn = document.getElementById('resumeDeleteBtn');
     if (btn) btn.style.display = 'none';
-    showToast('"' + name + '" removed.', 'success');
+    showToast('"' + name + '" removed from the list.', 'success');
 
-    if (id) {
+    if (isUploaded && id) {
         import('/JavaScript/data-resume.js')
             .then(function (m) { return m.deleteResumeFileDoc(id); })
             .catch(function () { showToast('Failed to delete on the server - it may reappear on reload.', 'error'); });
@@ -123,9 +168,15 @@ function deleteUploadResume() {
     if (!sel) return;
 
     import('/JavaScript/data-resume.js').then(function (m) {
-        return m.getResumeFiles();
-    }).then(function (files) {
-        files.forEach(function (f) { sel.appendChild(buildResumeOption(f)); });
+        return Promise.all([m.getResumeFiles(), m.getHiddenResumeFiles()]).then(function (results) {
+            return { files: results[0], hidden: results[1] };
+        });
+    }).then(function (data) {
+        var hidden = data.hidden || [];
+        Array.from(sel.options).forEach(function (opt) {
+            if (opt.value && hidden.indexOf(opt.value) !== -1) opt.remove();
+        });
+        data.files.forEach(function (f) { sel.appendChild(buildResumeOption(f)); });
     }).catch(function () {
         // Offline or Firestore error - just the static built-in options remain
     });
