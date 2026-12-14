@@ -1,7 +1,7 @@
 // =========================================
 // resume.js - Resume download + custom resume upload manager
 // downloadResume() is called form HTML onclick attribute
-// Uploaded resumes persist via Firestore + Cloudinary; the built-in
+// Uploaded resumes persist via Fire-store + Cloudinary; the built-in
 // resumes hard-coded in index.html's <select> are static, not editable.
 // Loaded via dynamic import() from resume.js (kept a classic script so its
 // functions remain reachable from inline onclick="" attributes in HTML).
@@ -17,29 +17,54 @@ async function downloadResume() {
     }
 
     var selectedOption = select.options[select.selectedIndex];
-    var baseName = selectedOption ? selectedOption.textContent.trim() : 'resume';
+    var baseName = selectedOption ? selectedOption.textContent.trim() : 'Resume';
     var safeName = baseName.replace(/[\\/:*?"<>|]/g, '-');
+    if (!/\.pdf$/i.test(safeName)) safeName += '.pdf';
 
-    // Use the original Cloudinary secure_url. Rewriting delivery transformations
-    // or fetching a Cloudinary PDF as a Blob can create 401/CORS failures.
-    var href = selected;
+    function openOrDownload(url, blobUrl) {
+        var isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+        var isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
 
-    var link = document.createElement('a');
-    link.href = href;
-    link.rel = 'noopener';
+        if (isIOS && blobUrl) {
+            var iosLink = document.createElement('a');
+            iosLink.href = blobUrl;
+            iosLink.target = '_blank';
+            iosLink.rel = 'noopener noreferrer';
+            document.body.appendChild(iosLink);
+            iosLink.click();
+            setTimeout(function () { document.body.removeChild(iosLink); }, 100);
+        } else {
+            var link = document.createElement('a');
+            link.href = url;
+            link.rel = 'noopener noreferrer';
+            link.download = safeName;
+            if (isMobile) link.target = '_blank';
+            document.body.appendChild(link);
+            link.click();
+            setTimeout(function () { document.body.removeChild(link); }, 100);
+        }
 
-    var lowerName = safeName.toLowerCase();
-    if (href.indexOf('data:application/pdf') === 0 || href.indexOf(location.origin) === 0 || href.indexOf('/') === 0) {
-        link.download = lowerName.endsWith('.pdf') ? safeName : safeName + '.pdf';
-    } else {
-        link.target = '_blank';
-        link.rel = 'noopener noreferrer';
+        showToast('Resume download started', 'success');
     }
 
-    document.body.appendChild(link);
-    link.click();
-    setTimeout(function () { document.body.removeChild(link); }, 100);
-    showToast('Resume download started', 'success');
+    if (selected.indexOf('data:application/pdf') === 0) {
+        try {
+            var comma = selected.indexOf(',');
+            var bytes = atob(selected.slice(comma + 1));
+            var array = new Uint8Array(bytes.length);
+            for (var i = 0; i < bytes.length; i++) array[i] = bytes.charCodeAt(i);
+            var blob = new Blob([array], { type: 'application/pdf' });
+            var blobUrl = URL.createObjectURL(blob);
+            openOrDownload(blobUrl, blobUrl);
+            setTimeout(function () { URL.revokeObjectURL(blobUrl); }, 60000);
+            return;
+        } catch (error) {
+            showToast('Unable to open the uploaded PDF', 'error');
+            return;
+        }
+    }
+
+    openOrDownload(selected, null);
 }
 
 // Builds a <option> for an uploaded (Firestore-backed) resume - also used
@@ -91,8 +116,12 @@ function buildResumeOption(p) {
             }
             var file = e.target.files[0];
             if (!file) return;
-            if (file.size > 750 * 1024) {
-                showToast('PDF too large (max 750 KB for direct storage)', 'error'); this.value = ''; return;
+            var isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+            if (!isPdf) {
+                showToast('Please select a PDF file', 'error'); this.value = ''; return;
+            }
+            if (file.size > 600 * 1024) {
+                showToast('PDF too large (max 600 KB for mobile downloads)', 'error'); this.value = ''; return;
             }
             var name = file.name.replace(/\.pdf$/i, '');
             this.value = '';
@@ -162,21 +191,22 @@ function deleteUploadResume() {
     if (!sel) return;
 
     import('/JavaScript/data-resume.js').then(function (m) {
-        return Promise.all([m.getResumeFiles(), m.getHiddenResumeFiles()]).then(function (results) {
-            return { files: results[0], hidden: results[1] };
-        });
-    }).then(function (data) {
-        var hidden = data.hidden || [];
-        Array.from(sel.options).forEach(function (opt) {
-            if (opt.value && hidden.indexOf(opt.value) !== -1) opt.remove();
-        });
-        data.files.forEach(function (f) {
-            if (f.fileUrl && /^https?:\/\//i.test(f.fileUrl) && /res\.cloudinary\.com/i.test(f.fileUrl) && /\.pdf(?:\?|$)/i.test(f.fileUrl)) {
-                return;
-            }
-            sel.appendChild(buildResumeOption(f));
-        });
-    }).catch(function () {
-        // Offline or Firestore error - just the static built-in options remain
-    });
+        m.getResumeFiles().then(function (files) {
+            Array.from(sel.options).forEach(function (opt) {
+                if (opt.dataset.uploaded === '1') opt.remove();
+            });
+
+            files.forEach(function (f) {
+                if (!f.fileUrl) return;
+                if (/^https?:\/\//i.test(f.fileUrl) && /res\.cloudinary\.com/i.test(f.fileUrl) && /\.pdf(?:\?|$)/i.test(f.fileUrl)) return;
+                sel.appendChild(buildResumeOption(f));
+            });
+        }).catch(function () {});
+
+        m.getHiddenResumeFiles().then(function (hidden) {
+            Array.from(sel.options).forEach(function (opt) {
+                if (opt.value && hidden.indexOf(opt.value) !== -1) opt.remove();
+            });
+        }).catch(function () {});
+    }).catch(function () {});
 })();

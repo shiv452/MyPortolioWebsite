@@ -5,12 +5,11 @@
 // functions remain reachable from inline onclick="" attributes in HTML).
 import { db } from "/firebase-config.js";
 import {
-    collection, getDocs, addDoc, deleteDoc, doc, query, orderBy, serverTimestamp
+    collection, getDocs, addDoc, deleteDoc, doc, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 export async function getResumeFiles() {
-    var q = query(collection(db, 'resumeFiles'), orderBy('createdAt', 'asc'));
-    var snap = await getDocs(q);
+    var snap = await getDocs(collection(db, 'resumeFiles'));
     return snap.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); });
 }
 
@@ -37,8 +36,12 @@ export async function hideStaticResume(fileUrl) {
 }
 
 export async function uploadResumeFile(file) {
-    if (!file || file.type !== 'application/pdf') {
+    var isPdf = file && (file.type === 'application/pdf' || /\.pdf$/i.test(file.name));
+    if (!isPdf) {
         throw new Error('Please select a PDF file');
+    }
+    if (file.size > 600 * 1024) {
+        throw new Error('PDF too large (max 600 KB for mobile downloads)');
     }
 
     return new Promise(function (resolve, reject) {
