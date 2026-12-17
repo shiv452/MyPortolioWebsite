@@ -1,0 +1,360 @@
+* { box-sizing: border-box; }
+:root { color-scheme: dark; --ink: #332c29; --ink-soft: #71635b; --glow: #dfaa86; }
+body { min-height: 100vh; margin: 0; overflow-x: hidden; color: #f5f0ec; background: radial-gradient(ellipse at 14% 12%, #52374b66 0, transparent 30%), radial-gradient(ellipse at 88% 22%, #26465470 0, transparent 31%), radial-gradient(ellipse at 54% 92%, #463244 0, transparent 38%), linear-gradient(135deg,#171720,#1c1a22 55%,#11151d); font-family: "DM Sans", sans-serif; }
+button, input, select, textarea { font: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+button { cursor: pointer; }
+.room-light { position: fixed; z-index: -1; width: 36rem; height: 36rem; border-radius: 50%; filter: blur(105px); opacity: .2; pointer-events: none; animation: light-drift 17s ease-in-out infinite alternate; }
+.room-light-warm { top: -19rem; left: 7%; background: #e68b73; }
+.room-light-cool { right: -22rem; bottom: -19rem; background: #6f9caa; animation-delay: -8s; }
+@keyframes light-drift { to { transform: translate(4rem, 3rem) scale(1.13); } }
+.poetry-shell { width: min(1320px, calc(100% - 52px)); min-height: 100vh; margin: 0 auto; padding: 23px 0 24px; }
+body.collection-open .poetry-shell { min-height:100svh; padding-top:14px; }
+body.collection-open .intro { display:none; }
+.topbar, .topbar-actions { display: flex; align-items: center; }
+.topbar { justify-content: space-between; gap: 20px; }
+.topbar-actions { gap: 13px; }
+.back-link { color: #ded5d2; text-decoration: none; font-size: .82rem; transition: color .2s; }
+.back-link:hover, .admin-login:hover { color: #efb78f; }
+.back-link span { padding-right: 7px; }
+.reader-badge { padding: 6px 9px; border: 1px solid #ffffff19; border-radius: 99px; color: #a9a0a4; font-size: .57rem; font-weight: 700; letter-spacing: .13em; }
+.admin-login { color: #d7b093; font-size: .73rem; text-decoration: none; }
+.admin-button, .save-button { border: 1px solid #edbb98; border-radius: 9px; color: #31231e; background: #e8b28e; font-size: .75rem; font-weight: 700; transition: transform .2s, background .2s; }
+.admin-button { padding: 9px 13px; }
+.admin-button:hover, .save-button:hover { transform: translateY(-1px); background: #f3c7a6; }
+.admin-only { display: none !important; }
+body.is-admin .admin-only { display: inline-flex !important; }
+body.is-admin .admin-login { display: none; }
+.intro { padding: 24px 0 20px; text-align: center; }
+.eyebrow { margin: 0 0 7px; color: #d9a681; font-size: .6rem; font-weight: 700; letter-spacing: .22em; }
+.intro h1 { margin: 0; font: 500 clamp(2.2rem, 4.2vw, 3.45rem)/1.05 "Cormorant Garamond", Georgia, serif; letter-spacing: -.025em; text-shadow: 0 5px 28px #dca88220; }
+.intro h1 em { color: #d99a76; font-weight: 400; }
+.intro > p:last-child { margin: 8px 0 0; color: #aaa1a5; font-size: .8rem; }
+.collection-cover { display: grid; grid-template-columns: minmax(270px,.9fr) minmax(300px,1fr); align-items: center; gap: clamp(35px,8vw,120px); width: min(950px,100%); min-height: 490px; margin: 0 auto; padding: 18px 7%; perspective: 1500px; transition: opacity .65s ease, transform .65s ease, filter .65s ease; }
+.collection-cover.is-opening { opacity: 0; filter: blur(8px); transform: translateY(28px) scale(.97); pointer-events: none; }
+.collection-cover[hidden] { display:none !important; }
+.cover-book { position: relative; width: min(100%,310px); height: 410px; justify-self: center; perspective: 1200px; transform-style: preserve-3d; filter: drop-shadow(22px 28px 22px #0007); transition: transform .6s cubic-bezier(.2,.8,.2,1); }
+.cover-book:hover { transform: translateY(-9px) rotateY(-7deg) rotateX(2deg); }
+.cover-book::before { content:""; position:absolute; z-index:0; inset:3px 4px 1px 14px; border-radius:5px 13px 13px 4px; background:repeating-linear-gradient(0deg,#fff8eb 0 2px,#d8c6a9 3px 4px); transform:translateZ(-8px); }
+.cover-pages { position:absolute; z-index:1; top:8px; right:0; bottom:6px; width:18px; border-radius:0 10px 10px 0; background:repeating-linear-gradient(0deg,#f8ebd3 0 2px,#c7b393 3px 4px); transform:translateZ(-2px); }
+.cover-face { position:absolute; z-index:2; inset:0 13px 0 0; display:grid; place-items:center; overflow:hidden; border:1px solid #f4d0a360; border-radius:7px 13px 13px 7px; color:#f8e9d8; background:radial-gradient(ellipse at 70% 22%,#c77d7242,transparent 36%),radial-gradient(ellipse at 25% 80%,#be945144,transparent 45%),linear-gradient(145deg,#533844,#342a3c 52%,#202c38); box-shadow:inset 10px 0 18px -14px #ffe2bd88,inset 0 0 0 5px #f4d0a310,12px 12px 19px #05050a80; transform-origin:left center; transform:rotateY(-7deg); transform-style:preserve-3d; transition:transform 1.05s cubic-bezier(.2,.75,.22,1); }
+.cover-face::before,.cover-face::after { content:""; position:absolute; inset:13px; border:1px solid #e5bf8d66; border-radius:4px 9px 9px 4px; pointer-events:none; }
+.cover-face::after { inset:19px; border-color:#e5bf8d28; }
+.cover-book.is-opening .cover-face { transform:rotateY(-145deg); }
+.cover-frame { position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; text-align:center; transform:translateZ(18px); }
+.cover-flower { color:#e7bf8e; font-size:3.3rem; text-shadow:0 0 30px #f1c89466; animation:cover-bloom 5s ease-in-out infinite; }
+@keyframes cover-bloom { 0%,100% { transform:rotate(-8deg) scale(.95); } 50% { transform:rotate(8deg) scale(1.05); } }
+.cover-small-star { position:absolute; top:59px; right:-70px; color:#efce9e; font-size:1.2rem; }
+.cover-author { margin:11px 0 13px; color:#efd3b2; font-size:.58rem; font-weight:700; letter-spacing:.25em; }
+.cover-frame h2 { margin:0; color:#fbefe1; font:500 2.45rem/1.05 "Cormorant Garamond",Georgia,serif; letter-spacing:-.02em; }
+.cover-frame h2 em { color:#efc99d; font-weight:400; }
+.cover-rule { width:48px; height:1px; margin:19px 0 13px; background:#eac18e; box-shadow:0 0 14px #eac18e80; }
+.cover-subtitle { margin:0; color:#dec2a9; font-size:.53rem; font-weight:700; letter-spacing:.2em; }
+.cover-bottom-ornament { margin-top:23px; color:#dbb887; font-size:1.2rem; }
+.cover-welcome { max-width:390px; padding:25px 0; }
+.cover-welcome h2 { margin:0; color:#f5ece8; font:500 clamp(2.2rem,4vw,3.2rem)/1.04 "Cormorant Garamond",Georgia,serif; letter-spacing:-.025em; }
+.cover-welcome > p:not(.eyebrow):not(.cover-page-count) { max-width:330px; margin:14px 0; color:#b5aaad; font-size:.84rem; line-height:1.8; }
+.cover-page-count { display:flex; align-items:center; gap:9px; margin:20px 0; color:#cbb6ae; font-size:.7rem; }
+.cover-count-flower { color:#e6ad89; }
+.cover-actions { display:flex; flex-wrap:wrap; align-items:center; gap:15px; margin-top:21px; }
+.open-book-button { display:inline-flex; align-items:center; gap:15px; padding:12px 16px; border:1px solid #efc7a2; border-radius:9px; color:#2b2223; background:linear-gradient(135deg,#f1c39f,#d9967e); box-shadow:0 9px 25px #d9967e30,inset 0 1px #fff9; font-size:.76rem; font-weight:700; transition:transform .2s,box-shadow .2s; }
+.open-book-button:hover { transform:translateY(-3px); box-shadow:0 13px 30px #d9967e55,inset 0 1px #fff9; }
+.browse-book-button { padding:8px 0; border:0; color:#d5c1ba; background:transparent; font-size:.72rem; text-decoration:underline; text-decoration-color:#d5c1ba55; text-underline-offset:4px; }
+.browse-book-button:hover { color:#f1c39f; }
+.reader-layout[hidden] { display:none !important; }
+.reader-layout.is-entering { animation: reader-arrive .85s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes reader-arrive { from { opacity:0; transform:translateY(25px) rotateX(3deg); filter:blur(4px); } to { opacity:1; transform:translateY(0) rotateX(0); filter:blur(0); } }
+.reader-layout { display: grid; grid-template-columns: minmax(205px, 250px) minmax(0, 1fr); align-items: stretch; gap: clamp(20px, 3.2vw, 48px); }
+.reader-layout { scroll-margin-top:14px; }
+.collection-panel { display: flex; flex-direction: column; min-height: 540px; padding: 19px 15px 13px; border: 1px solid #ffffff1a; border-radius: 17px; background: radial-gradient(ellipse at 2% 0%,#d99a7610,transparent 58%),linear-gradient(155deg, #ffffff0d, #ffffff03 72%); box-shadow: 0 20px 50px #05060c50, inset 0 1px 0 #ffffff0d; backdrop-filter: blur(18px); }
+.collection-heading { display: flex; justify-content: space-between; align-items: center; }
+.collection-heading .eyebrow { margin-bottom: 4px; font-size: .52rem; }
+.collection-heading h2 { margin: 0; font: 500 1.25rem "Lora", Georgia, serif; }
+.collection-count { min-width: 25px; height: 25px; display: grid; place-items: center; border: 1px solid #ffffff1b; border-radius: 50%; color: #d3b39c; font-size: .67rem; }
+.collection-intro { margin: 9px 0 13px; color: #9e969a; font-size: .69rem; line-height: 1.6; }
+.poem-stack { display: flex; flex-direction: column; gap: 7px; }
+.stack-status { padding: 13px 10px; color: #9d9699; font-size: .71rem; line-height: 1.6; }
+.poem-choice { position: relative; display: grid; grid-template-columns: 28px minmax(0,1fr) 12px; align-items: center; gap: 8px; width: 100%; min-height: 53px; padding: 7px 9px; border: 1px solid #ffffff17; border-radius: 10px; color: #ddd4d1; background: linear-gradient(125deg,#ffffff0e,#ffffff03); text-align: left; box-shadow: 0 5px 10px #00000020, inset 0 1px 0 #ffffff0a; transition: transform .25s, border-color .25s, background .25s, box-shadow .25s; }
+.poem-choice:nth-child(even) { transform: translateX(4px); }
+.poem-choice:hover { z-index: 1; transform: translate(3px,-3px) scale(1.015); border-color: #dbaa8590; box-shadow: 0 10px 20px #0003,0 0 20px #e6a98512; }
+.poem-choice.is-active { z-index: 2; transform: translateX(3px) translateZ(8px); border-color: #dfad8799; background: linear-gradient(110deg,#dfad8728,#ffffff09); box-shadow: 0 9px 22px #0003, inset 3px 0 0 #dfa77e; }
+.choice-number { color: #998376; font: 500 .65rem "Lora", serif; }
+.choice-copy { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
+.choice-title { overflow: hidden; color: #f2e9e5; font: 500 .78rem/1.35 "Lora", Georgia, serif; text-overflow: ellipsis; white-space: nowrap; }
+.choice-title.is-hindi { font-family: "Noto Serif Devanagari", serif; font-size: .73rem; }
+.choice-language { overflow:hidden; color: #968b8f; font-size: .56rem; letter-spacing: .08em; text-overflow:ellipsis; text-transform: uppercase; white-space:nowrap; }
+.choice-mark { color: #cd9a77; font-size: .7rem; }
+.collection-footer { display: flex; align-items: center; gap: 8px; margin-top: auto; padding-top: 15px; color: #8d8589; font-size: .64rem; }
+.tiny-flower { color: #d9a681; font-size: .95rem; }
+.reader-main { min-width: 0; }
+.reading-tools { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 0 4px 10px; }
+.reading-options { display: flex; align-items: center; gap: 8px; }
+.reading-caption { display: flex; align-items: center; gap: 8px; color: #aea4a7; font-size: .56rem; font-weight: 700; letter-spacing: .16em; }
+.cover-return { margin-left:8px; padding:5px 8px; border:1px solid #ffffff20; border-radius:7px; color:#d5c1ba; background:#ffffff08; font-size:.62rem; letter-spacing:0; transition:background .2s,color .2s; }
+.cover-return:hover { color:#f3c7a6; background:#ffffff12; }
+.reading-signal { width: 6px; height: 6px; border-radius: 50%; background: #d9a681; box-shadow: 0 0 10px #d9a681; }
+.theme-picker { display: flex; align-items: center; gap: 7px; color: #a9a0a4; font-size: .66rem; }
+.theme-picker select, .font-picker select, .sound-picker select, .size-picker select { padding: 6px 23px 6px 9px; border: 1px solid #ffffff1c; border-radius: 8px; outline: none; color: #ece1de; background: linear-gradient(145deg,#35313a,#211f28); box-shadow: inset 0 1px 0 #ffffff0d,0 4px 12px #0002; font-size: .67rem; }
+.theme-picker select:focus, .font-picker select:focus, .sound-picker select:focus, .size-picker select:focus { border-color: #d9a681; }
+.font-picker, .sound-picker, .size-picker { display: flex; align-items: center; gap: 7px; color: #a9a0a4; font-size: .66rem; }
+.sound-picker select { border-color: #94b5af33; }
+.page-stage { position: relative; perspective: 1400px; isolation: isolate; transform-style: preserve-3d; }
+.cloud-transition { position: absolute; z-index: 4; inset: -2% -2% 2% -2%; overflow: hidden; border-radius: 10px 15px 15px 8px; opacity: 0; pointer-events: none; transform: translateZ(55px); }
+.cloud-transition.is-active { opacity: 1; }
+.cloud-cloud { position: absolute; top: 19%; left: -38%; width: 42%; height: 48%; border-radius: 50%; opacity: 0; filter: blur(13px); background: radial-gradient(ellipse at 38% 50%,#fffdf3f2 0 24%,#f4eee8d9 42%,#eadfd29c 61%,transparent 73%); box-shadow: 0 15px 40px #d5c9bb40; }
+.cloud-one { top: 4%; width: 49%; height: 65%; }
+.cloud-two { top: 39%; left: -52%; width: 53%; height: 47%; background: radial-gradient(ellipse at 45% 45%,#fff8edee 0 26%,#ede8e4d9 49%,#e0e6e5a6 65%,transparent 76%); }
+.cloud-three { top: 19%; left: -60%; width: 35%; height: 39%; filter: blur(20px); }
+.wind-ribbon { position: absolute; left: -45%; width: 50%; height: 2px; opacity: 0; border-radius: 50%; background: linear-gradient(90deg,transparent,#ffffffd9 45%,#dcebf0a8 75%,transparent); box-shadow: 0 0 13px #fff8; }
+.wind-ribbon-one { top: 35%; }
+.wind-ribbon-two { top: 67%; width: 63%; height: 3px; }
+.cloud-transition.is-active .cloud-one { animation: cloud-glide 1.28s cubic-bezier(.18,.66,.28,1) both; }
+.cloud-transition.is-active .cloud-two { animation: cloud-glide 1.35s .08s cubic-bezier(.18,.66,.28,1) both; }
+.cloud-transition.is-active .cloud-three { animation: cloud-glide 1.18s .18s cubic-bezier(.18,.66,.28,1) both; }
+.cloud-transition.is-active .wind-ribbon-one { animation: wind-sweep 1.12s .04s ease-out both; }
+.cloud-transition.is-active .wind-ribbon-two { animation: wind-sweep 1.22s .12s ease-out both; }
+@keyframes cloud-glide { 0% { opacity: 0; transform: translate3d(-15%,18px,0) scale(.72); } 18% { opacity: .9; } 55% { opacity: .96; transform: translate3d(95%,0,20px) scale(1.13); } 100% { opacity: 0; transform: translate3d(290%, -15px,0) scale(1.3); } }
+@keyframes wind-sweep { 0% { opacity: 0; transform: translate3d(-10%,0,0) scaleX(.55); } 25% { opacity: .8; } 75% { opacity: .65; } 100% { opacity: 0; transform: translate3d(340%,0,0) scaleX(1.15); } }
+.page-stage::before, .page-stage::after { content: ""; position: absolute; z-index: 0; inset: 5px 9px -5px 9px; border: 1px solid #d5c3a9; border-radius: 6px 13px 13px 6px; background: repeating-linear-gradient(0deg,#fff8eb 0 2px,#e6dac5 3px 4px); box-shadow: 7px 10px 20px #0005; transform: translateZ(-12px) rotateY(-1deg); pointer-events: none; }
+.page-stage::after { inset: 10px 5px -10px 13px; z-index: -1; opacity: .8; transform: translateZ(-25px) rotateY(-1.5deg); }
+.page-shadow { position: absolute; z-index: -1; left: 8%; right: 3%; bottom: -17px; height: 26px; border-radius: 50%; background: #05060c; filter: blur(18px); opacity: .9; }
+.single-page { --paper-top: #fff8eb; --paper-bottom: #eadcc4; --paper-ink: #352c29; --paper-soft: #78695f; --flower-accent: #bb8369; position: relative; z-index: 2; min-height: clamp(430px, 59vh, 610px); overflow: hidden; border: 1px solid #fff9e280; border-radius: 5px 12px 12px 5px; color: var(--paper-ink); background: linear-gradient(115deg, #a68c6e 0, #f8eddb 1.1%, var(--paper-top) 8%, var(--paper-bottom) 100%); box-shadow: 18px 22px 42px #03040a85, 0 2px 1px #fff9e8, inset 0 0 0 1px #ffffff80, inset 10px 0 19px -18px #3a2a1e, inset -12px 0 20px -20px #3a2a1e; transform: rotateX(1.5deg) rotateY(-1.6deg) translateZ(8px); transform-style: preserve-3d; transition: background .42s ease, color .42s ease, transform .65s cubic-bezier(.2,.8,.2,1),box-shadow .65s ease; }
+.page-stage:hover .single-page:not(.is-turning) { transform: rotateX(0) rotateY(-2.2deg) translateZ(16px); box-shadow: 22px 28px 50px #03040a9c,0 2px 1px #fff9e8,inset 0 0 0 1px #ffffff80,inset 10px 0 19px -18px #3a2a1e; }
+.single-page::before, .single-page::after { content: ""; position: absolute; z-index: 0; top: 0; bottom: 0; pointer-events: none; }
+.single-page::before { left: 0; width: 16px; background: linear-gradient(90deg,#6a4e351f,transparent); }
+.single-page::after { right: 0; width: 9px; border-right: 1px solid #bba98b88; background: repeating-linear-gradient(0deg,#a9917140 0 1px,transparent 1px 4px); opacity: .45; }
+.mood-wash { position:absolute; z-index:1; inset:0; pointer-events:none; opacity:0; }
+.single-page[data-theme="rose"] { --paper-top: #fff3ef; --paper-bottom: #efd4d0; --paper-ink: #442c31; --paper-soft: #82656a; --flower-accent: #bd7080; background: linear-gradient(115deg,#ab857c 0,#f8e3dc 1.1%,var(--paper-top) 8%,var(--paper-bottom) 100%); }
+.single-page[data-theme="sage"] { --paper-top: #f8f8e9; --paper-bottom: #d9e2d1; --paper-ink: #30392f; --paper-soft: #657160; --flower-accent: #74876a; background: linear-gradient(115deg,#87927c 0,#e4ead9 1.1%,var(--paper-top) 8%,var(--paper-bottom) 100%); }
+.single-page[data-theme="night"] { --paper-top: #34343b; --paper-bottom: #20232c; --paper-ink: #eee5da; --paper-soft: #b6a99a; --flower-accent: #d19b7c; border-color: #afa39355; background: linear-gradient(115deg,#13151c 0,#34343b 1.1%,var(--paper-top) 8%,var(--paper-bottom) 100%); box-shadow: 15px 19px 35px #03040a9c, 0 2px 1px #b3a68a44, inset 0 0 0 1px #ffffff17, inset 10px 0 19px -18px #03040a; }
+.single-page.is-turning { transform: rotateX(1deg) rotateY(9deg) translateX(16px) translateZ(25px); }
+.page-grain { position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: .24; background-image: repeating-linear-gradient(0deg,transparent 0 3px,#997e5e0a 4px 5px),radial-gradient(#79614636 .5px,transparent .8px); background-size: auto,5px 5px; mix-blend-mode: multiply; }
+.single-page[data-theme="night"] .page-grain { opacity: .12; mix-blend-mode: screen; }
+.page-edge { position: absolute; top: 13px; bottom: 13px; z-index: 0; width: 1px; border-left: 1px solid #b7987355; }
+.page-edge-one { left: 33px; }.page-edge-two { left: 38px; opacity: .5; }
+.page-inner { position: relative; z-index: 2; display: flex; flex-direction: column; justify-content: space-between; min-height: inherit; padding: clamp(27px,4vw,46px) clamp(26px,5vw,62px) 25px clamp(48px,7vw,86px); }
+.page-heading { display: flex; justify-content: space-between; align-items: center; min-height: 27px; gap: 8px; color: var(--paper-soft); }
+.page-language { font-size: .61rem; font-weight: 700; letter-spacing: .2em; }
+.mood-label { margin-right: auto; padding: 4px 8px; border: 1px solid color-mix(in srgb,var(--flower-accent) 35%,transparent); border-radius: 99px; color: var(--paper-soft); background: color-mix(in srgb,var(--flower-accent) 10%,transparent); font-size: .55rem; letter-spacing: .08em; text-transform: uppercase; }
+.page-owner-tools { gap: 6px; }
+.icon-button { width: 26px; height: 26px; display: grid; place-items: center; padding: 0; border: 1px solid color-mix(in srgb,var(--paper-ink) 24%,transparent); border-radius: 50%; color: var(--paper-ink); background: color-mix(in srgb,var(--paper-top) 70%,transparent); font-size: .77rem; transition: background .2s, color .2s; }
+.icon-button:hover { color: var(--paper-top); background: var(--paper-ink); }
+.poem-copy { position: relative; z-index: 2; width: min(680px, 84%); margin: auto 0; padding: 32px 0 40px; }
+.poem-ornament { display: block; margin: 0 0 16px; color: var(--flower-accent); font-size: 1.5rem; }
+.poem-kicker { margin: 0 0 10px; color: var(--paper-soft); font-size: .58rem; font-weight: 700; letter-spacing: .19em; }
+.poem-dedication { margin: 9px 0 0; color: var(--paper-soft); font: italic 500 .83rem/1.6 "Cormorant Garamond",Georgia,serif; }
+.poem-dedication.is-hindi { font-family:"Noto Serif Devanagari",serif; font-style:normal; }
+.poem-dedication[hidden] { display:none !important; }
+.poem-title { max-width: 650px; margin: 0; font: 500 clamp(1.8rem,4vw,3rem)/1.14 "Cormorant Garamond", Georgia, serif; letter-spacing: -.02em; text-shadow: 0 2px 0 color-mix(in srgb,var(--paper-top) 45%,transparent); }
+.poem-title.is-hindi { font-family: "Noto Serif Devanagari", serif; font-size: clamp(1.55rem,3.5vw,2.55rem); line-height: 1.55; letter-spacing: 0; }
+.single-page[data-font-style="modern"] .poem-title:not(.is-hindi) { font-family: "Playfair Display", Georgia, serif; font-weight: 500; letter-spacing: -.035em; }
+.single-page[data-font-style="modern"] .poem-body:not(.is-hindi) { font-family: "DM Sans", sans-serif; font-size: clamp(.98rem,1.55vw,1.13rem); line-height: 2.05; }
+.single-page[data-font-style="modern"] .poem-title.is-hindi, .single-page[data-font-style="modern"] .poem-body.is-hindi { font-family: "Noto Sans Devanagari", sans-serif; }
+.single-page[data-font-style="modern"] .poem-title.is-hindi { font-size: clamp(1.5rem,3.4vw,2.4rem); line-height: 1.6; }
+.single-page[data-font-style="modern"] .poem-body.is-hindi { font-size: clamp(.99rem,1.6vw,1.17rem); line-height: 2.1; }
+.poem-divider { display: flex; align-items: center; gap: 12px; width: 98px; margin: 19px 0 14px; color: var(--flower-accent); font-size: 1rem; }
+.poem-divider::before,.poem-divider::after { content:""; flex:1; height:1px; background: color-mix(in srgb,var(--flower-accent) 60%,transparent); }
+.poem-body { max-width: 650px; margin: 0; white-space: pre-wrap; color: var(--paper-ink); font: 400 clamp(1.02rem,1.7vw,1.24rem)/2 "Lora",Georgia,serif; }
+.poem-body.is-hindi { font-family: "Noto Serif Devanagari","Lora",serif; line-height: 2.15; }
+.page-footer { display: flex; align-items: center; gap: 12px; color: var(--paper-soft); }
+.page-number { font: 500 .68rem "Lora",serif; }
+.poem-date { color:var(--paper-soft); font:500 .58rem "DM Sans",sans-serif; white-space:nowrap; }
+.page-footer-line { width: 45px; height: 1px; background: color-mix(in srgb,var(--paper-soft) 40%,transparent); }
+.page-mark { margin-left: auto; color: var(--flower-accent); font-size: 1rem; }
+.page-art { position: absolute; z-index: 1; right: 1.2%; bottom: -9%; width: clamp(160px,24vw,280px); height: 91%; opacity: .4; pointer-events: none; filter: drop-shadow(0 10px 8px #604d3b20); }
+.page-art svg { width: 100%; height: 100%; overflow: visible; }
+.page-art .stem { fill: none; stroke: url(#stem); stroke-width: 4; stroke-linecap: round; opacity: .78; }
+.page-art .leaf { fill: #849276; opacity: .45; }
+.page-art .flower ellipse { fill: url(#petal); stroke: #b77c7655; stroke-width: 1; opacity: .84; }
+.page-art .flower-center { fill: #d7ad6b; stroke: #a9804c66; stroke-width: 2; }
+.single-page[data-theme="sage"] .page-art { opacity: .5; filter: sepia(.12) saturate(.8); }
+.single-page[data-theme="night"] .page-art { opacity: .26; filter: brightness(1.6) saturate(.7); }
+.single-page[data-mood="dawn"] .page-grain { background-image:radial-gradient(ellipse at 87% 14%,#f2ba6b42 0,transparent 36%),repeating-linear-gradient(0deg,transparent 0 3px,#997e5e0a 4px 5px),radial-gradient(#79614636 .5px,transparent .8px); background-size:auto,auto,5px 5px; }
+.single-page[data-mood="monsoon"] .mood-wash { position:absolute; z-index:1; inset:0; opacity:.34; background:radial-gradient(ellipse at 82% 18%,#9ac7d644,transparent 42%),repeating-linear-gradient(112deg,transparent 0 26px,#8db5cb28 27px 28px,transparent 29px 53px); background-size:auto,220% 220%; animation:rain-sheen 12s linear infinite; }
+.single-page[data-mood="garden"] .page-grain { background-image:radial-gradient(ellipse at 90% 50%,#95b08035 0,transparent 42%),repeating-linear-gradient(0deg,transparent 0 3px,#72875d0b 4px 5px),radial-gradient(#79614636 .5px,transparent .8px); background-size:auto,auto,5px 5px; }
+.single-page[data-mood="night"] .page-grain { background-image:radial-gradient(ellipse at 91% 18%,#a595d333 0,transparent 42%),radial-gradient(#f2e7c980 .65px,transparent 1px),repeating-linear-gradient(0deg,transparent 0 3px,#997e5e08 4px 5px); background-size:auto,38px 38px,auto; }
+.single-page[data-mood="dawn"] .page-art { filter:sepia(.2) saturate(1.22) drop-shadow(0 9px 14px #b58a4a30); }
+.single-page[data-mood="monsoon"] .page-art { filter:sepia(.08) hue-rotate(155deg) saturate(.8); opacity:.31; }
+.single-page[data-mood="garden"] .page-art { filter:saturate(1.22) drop-shadow(0 9px 14px #758a6430); opacity:.52; }
+.single-page[data-mood="night"] .page-art { filter:hue-rotate(32deg) saturate(.65) brightness(.9); opacity:.28; }
+@keyframes rain-sheen { to { background-position:0, -180px 220px; } }
+.single-page[data-text-size="large"] .poem-body { font-size:clamp(1.15rem,1.9vw,1.38rem); }
+.single-page[data-text-size="larger"] .poem-body { font-size:clamp(1.28rem,2.1vw,1.55rem); line-height:1.9; }
+.single-page[data-text-size="large"] .poem-title:not(.is-hindi) { font-size:clamp(2rem,4.4vw,3.2rem); }
+.single-page[data-text-size="larger"] .poem-title:not(.is-hindi) { font-size:clamp(2.15rem,4.8vw,3.45rem); }
+.single-page[data-text-size="large"] .poem-body.is-hindi { font-size:clamp(1.1rem,1.9vw,1.35rem); }
+.single-page[data-text-size="larger"] .poem-body.is-hindi { font-size:clamp(1.22rem,2.1vw,1.5rem); }
+.single-page[data-text-size="large"] .poem-title.is-hindi { font-size:clamp(1.75rem,4vw,2.8rem); }
+.single-page[data-text-size="larger"] .poem-title.is-hindi { font-size:clamp(1.9rem,4.4vw,3rem); }
+.single-page.is-high-contrast:not([data-theme="night"]) { --paper-ink:#18110e; --paper-soft:#45342c; }
+.single-page.is-high-contrast[data-theme="night"] { --paper-ink:#fff9ed; --paper-soft:#f0d9c6; }
+.contrast-toggle { align-self:center; padding:6px 9px; border:1px solid #ffffff24; border-radius:8px; color:#d5c9c7; background:linear-gradient(145deg,#35313a,#211f28); box-shadow:inset 0 1px 0 #ffffff0d,0 4px 12px #0002; font-size:.65rem; white-space:nowrap; }
+.contrast-toggle[aria-pressed="true"] { border-color:#efc39b; color:#322522; background:linear-gradient(135deg,#f3d0a6,#e2a689); }
+.page-controls { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; padding: 14px 3px 0; }
+.turn-control { width: fit-content; display: inline-flex; align-items: center; gap: 7px; padding: 5px 0; border: 0; color: #ddd1ce; background: transparent; font-size: .76rem; transition: color .2s, transform .2s; }
+.turn-control:hover:not(:disabled) { color: #efb78f; transform: translateY(-1px); }
+.turn-control:disabled { opacity: .35; cursor: not-allowed; }
+#nextButton { justify-self: end; }
+.page-counter { color: #a49a9d; font-size: .67rem; }
+.reader-note { margin: 15px 0 0; color: #8d858a; text-align: center; font-size: .63rem; }
+.editor-dialog { width: min(520px,calc(100% - 28px)); max-width: none; max-height: min(92vh,800px); padding: 0; overflow: auto; border: 1px solid #ffffff20; border-radius: 17px; color: #f5f0ec; background: #211f27; box-shadow: 0 28px 90px #0009; }
+.editor-dialog::backdrop { background: #080910c9; backdrop-filter: blur(8px); }
+.editor-card { position: relative; display: flex; flex-direction: column; padding: 29px; }
+.close-button { position: absolute; top: 12px; right: 15px; border: 0; color: #beb3b5; background: transparent; font-size: 1.65rem; }
+.editor-card h2 { margin: 0; font: 500 1.7rem "Lora",serif; }
+.editor-intro { margin: 7px 0 14px; color: #a99da0; font-size: .78rem; }
+.editor-card label { margin: 11px 0 5px; color: #e8deda; font-size: .73rem; font-weight: 600; }
+.editor-card input,.editor-card select,.editor-card textarea { width: 100%; padding: 10px 11px; border: 1px solid #ffffff20; border-radius: 8px; outline: none; color: #f4ece9; background: #17171e; font-size: .82rem; }
+.editor-card input:focus,.editor-card select:focus,.editor-card textarea:focus { border-color: #d99a76; box-shadow: 0 0 0 3px #d99a7620; }
+.editor-card textarea { min-height: 160px; resize: vertical; font-family: "Lora","Noto Serif Devanagari",serif; line-height: 1.8; }
+.form-error { margin: 10px 0 0; color: #ffaaa7; font-size: .75rem; }
+.form-error[hidden] { display: none; }
+.editor-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+.cancel-button { padding: 9px 14px; border: 1px solid #ffffff22; border-radius: 8px; color: #ded3ce; background: transparent; }
+.save-button { padding: 10px 15px; }
+
+@media (min-width: 1200px) and (min-height: 800px) { .poetry-shell { display: flex; flex-direction: column; justify-content: center; padding-top: 20px; padding-bottom: 20px; } .intro { padding-top: 20px; padding-bottom: 16px; } .collection-panel { min-height: 590px; } .single-page { min-height: min(67vh,680px); } }
+@media (max-width: 760px) {
+    .poetry-shell { width: min(100% - 30px,650px); padding-top: 17px; }
+    .intro { padding: 22px 0 17px; }
+    .collection-cover { grid-template-columns:minmax(155px,.75fr) minmax(0,1fr); gap:24px; min-height:370px; padding:8px 2%; }
+    .cover-book { width:min(100%,235px); height:315px; }
+    .cover-frame h2 { font-size:1.9rem; }
+    .cover-flower { font-size:2.4rem; }
+    .cover-small-star { top:48px; right:-48px; }
+    .cover-welcome h2 { font-size:2.3rem; }
+    .cover-welcome > p:not(.eyebrow):not(.cover-page-count) { font-size:.75rem; }
+    .cover-actions { gap:10px; }
+    .open-book-button { padding:10px 12px; font-size:.7rem; }
+    .reader-layout { grid-template-columns: 1fr; gap: 15px; }
+    .collection-panel { min-height: 0; padding: 12px 12px 10px; }
+    .collection-heading { align-items: center; }
+    .collection-heading h2 { font-size: 1.03rem; }
+    .collection-heading .eyebrow { display: none; }
+    .collection-intro { display: none; }
+    .poem-stack { flex-direction: row; gap: 7px; overflow-x: auto; padding: 4px 2px 8px; scrollbar-width: thin; }
+    .poem-choice,.poem-choice:nth-child(even) { flex: 0 0 min(180px,55vw); min-height: 47px; transform: none; }
+    .poem-choice:hover,.poem-choice.is-active { transform: translateY(-2px); }
+    .collection-footer { display: none; }
+    .reading-tools { flex-direction: column; align-items: flex-start; padding-top: 0; }
+    .reading-options { display: grid; grid-template-columns: repeat(auto-fit,minmax(105px,1fr)); width: 100%; gap: 7px; }
+    .theme-picker, .font-picker, .sound-picker { flex-direction: column; align-items: stretch; gap: 4px; font-size: .59rem; }
+    .theme-picker select, .font-picker select, .sound-picker select { width: 100%; padding: 7px 8px; font-size: .62rem; }
+    .single-page { min-height: clamp(430px,60vh,570px); }
+    .page-inner { padding: 28px 30px 21px 48px; }
+    .poem-copy { width: 90%; padding: 25px 0 34px; }
+    .page-art { right: -2%; width: clamp(140px,30vw,230px); opacity: .29; }
+}
+@media (max-width: 480px) {
+    .poetry-shell { width: calc(100% - 22px); padding-top: 13px; }
+    .topbar { gap: 8px; }
+    .topbar-actions { gap: 7px; }
+    .back-link { font-size: .73rem; }
+    .reader-badge { padding: 5px 6px; font-size: .5rem; }
+    .admin-login { font-size: .65rem; }
+    .admin-button { padding: 8px 9px; font-size: .67rem; }
+    .intro { padding: 20px 0 15px; }
+    .intro > p:last-child { max-width: 300px; font-size: .73rem; }
+    .collection-cover { grid-template-columns:1fr; gap:0; min-height:0; padding:9px 0 24px; text-align:center; }
+    .cover-book { width:190px; height:255px; }
+    .cover-frame h2 { font-size:1.7rem; }
+    .cover-author { margin:7px 0 9px; }
+    .cover-flower { font-size:2rem; }
+    .cover-rule { margin:12px 0 9px; }
+    .cover-bottom-ornament { margin-top:12px; }
+    .cover-welcome { padding:17px 0 9px; }
+    .cover-welcome h2 { font-size:2.15rem; }
+    .cover-welcome > p:not(.eyebrow):not(.cover-page-count) { margin:10px auto; }
+    .cover-page-count, .cover-actions { justify-content:center; }
+    .collection-panel { padding: 10px; }
+    .reading-caption { font-size: .49rem; letter-spacing: .12em; }
+    .theme-picker, .font-picker, .sound-picker, .size-picker { flex-direction:column; align-items:stretch; gap:3px; font-size:.56rem; }
+    .theme-picker select, .font-picker select, .sound-picker select, .size-picker select { width:100%; padding:6px 5px; font-size:.58rem; }
+    .reading-options { grid-template-columns:repeat(3,minmax(0,1fr)); }
+    .contrast-toggle { align-self:end; padding:7px 5px; font-size:.58rem; }
+    .single-page { min-height: min(62vh,520px); }
+    .page-inner { padding: 22px 19px 18px 37px; }
+    .page-edge-one { left: 24px; }.page-edge-two { left: 28px; }
+    .page-language { font-size: .52rem; letter-spacing: .14em; }
+    .poem-copy { width: 100%; padding: 17px 0 28px; }
+    .poem-title { font-size: clamp(1.45rem,7vw,2rem); }
+    .poem-body { font-size: .93rem; line-height: 1.8; }
+    .poem-body.is-hindi { line-height: 2; }
+    .page-art { right: -9%; bottom: -2%; width: 150px; height: 65%; opacity: .2; }
+    .page-controls { padding-top: 10px; }
+    .turn-control { font-size: .69rem; }
+    .turn-control span { display: none; }
+    .page-counter { font-size: .62rem; }
+    .reader-note { font-size: .58rem; }
+    .editor-card { padding: 24px 19px; }
+}
+/* Give the collection room to breathe without changing its visual style. */
+.poetry-shell { padding-bottom: 40px; }
+.topbar { gap: 24px; }
+.topbar-actions { gap: 16px; }
+.intro { padding: 38px 0 32px; }
+.collection-cover { gap: clamp(44px, 8vw, 124px); min-height: 520px; padding: 28px 8%; }
+.cover-welcome { padding: 30px 0; }
+.cover-welcome > p:not(.eyebrow):not(.cover-page-count) { margin: 20px 0; line-height: 1.9; }
+.cover-page-count { gap: 12px; margin: 25px 0; }
+.cover-actions { gap: 18px; margin-top: 27px; }
+.reader-layout { gap: clamp(28px, 4vw, 56px); }
+.collection-panel { padding: 25px 20px 18px; }
+.collection-heading { gap: 14px; }
+.collection-intro { margin: 14px 0 18px; line-height: 1.8; }
+.poem-stack { gap: 16px; }
+.poem-choice { min-height: 64px; padding: 12px 14px; gap: 12px; }
+.choice-copy { gap: 4px; }
+.collection-footer { gap: 11px; padding-top: 20px; }
+.reading-tools { gap: 18px; padding: 0 8px 16px; }
+.reading-options { gap: 11px; }
+.page-inner { padding-top: clamp(34px, 4.5vw, 52px); padding-bottom: 32px; }
+.poem-copy { padding: 40px 0 48px; }
+.poem-ornament { margin-bottom: 20px; }
+.poem-divider { margin: 24px 0 20px; }
+.page-controls { gap: 18px; padding: 19px 6px 0; }
+.reader-note { margin-top: 20px; }
+.editor-card { padding: 34px; }
+.editor-card label { margin: 19px 0 8px; }
+.editor-card input, .editor-card select, .editor-card textarea { margin-bottom: 5px; }
+.editor-actions { gap: 16px; margin-top: 25px; }
+
+@media (max-width: 760px) {
+    .poetry-shell { width: min(100% - 38px, 650px); }
+    .intro { padding: 30px 0 25px; }
+    .collection-cover { gap: 30px; min-height: 400px; padding: 18px 2%; }
+    .cover-welcome { padding: 22px 0; }
+    .reader-layout { gap: 24px; }
+    .collection-panel { padding: 17px 16px 14px; }
+    .poem-stack { gap: 14px; }
+    .poem-choice, .poem-choice:nth-child(even) { min-height: 58px; padding: 10px 12px; }
+    .reading-tools { gap: 16px; padding-bottom: 18px; }
+    .reading-options { gap: 10px; }
+    .page-inner { padding-top: 34px; padding-bottom: 27px; }
+    .poem-copy { padding: 32px 0 42px; }
+}
+
+@media (max-width: 480px) {
+    .poetry-shell { width: calc(100% - 28px); padding-bottom: 30px; }
+    .topbar-actions { gap: 9px; }
+    .intro { padding: 26px 0 22px; }
+    .collection-cover { gap: 8px; padding: 14px 0 30px; }
+    .cover-welcome { padding: 22px 0 13px; }
+    .cover-actions { gap: 14px; margin-top: 23px; }
+    .collection-panel { padding: 14px 13px; }
+    .poem-stack { gap: 12px; padding: 9px 4px 13px; }
+    .poem-choice, .poem-choice:nth-child(even) { min-height: 55px; padding: 9px 11px; }
+    .reading-tools { gap: 16px; }
+    .reading-caption { gap: 9px; }
+    .reading-options { gap: 10px 8px; }
+    .theme-picker, .font-picker, .sound-picker, .size-picker { gap: 5px; }
+    .single-page { min-height: min(66vh, 550px); }
+    .page-inner { padding: 26px 21px 22px 39px; }
+    .poem-copy { padding: 24px 0 34px; }
+    .poem-divider { margin: 20px 0 16px; }
+    .page-controls { gap: 12px; padding-top: 16px; }
+    .reader-note { margin-top: 17px; }
+    .editor-card { padding: 27px 21px; }
+}
+
+@media (prefers-reduced-motion: reduce) { *,*::before,*::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }

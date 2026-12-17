@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#17151b">
+    <link rel="icon" type="image/png" href="/Images/website_images/logo.png">
+    <title>Poetry &amp; Poems | Shivam Goyal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&family=Lora:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600&family=Noto+Serif+Devanagari:wght@400;500;600&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="poetry.css">
+</head>
+<body>
+    <div class="room-light room-light-warm" aria-hidden="true"></div>
+    <div class="room-light room-light-cool" aria-hidden="true"></div>
+    <main class="poetry-shell">
+        <header class="topbar">
+            <a class="back-link" href="/index.html#about"><span aria-hidden="true">←</span> Back to About</a>
+            <div class="topbar-actions">
+                <span class="reader-badge" id="readerBadge">PUBLIC READER</span>
+                <a class="admin-login" id="adminLoginLink" href="/index.html#adminEntry">Admin sign in</a>
+                <button class="admin-button admin-only" id="addPoemButton" type="button">＋ Add a poem</button>
+            </div>
+        </header>
+
+        <section class="intro" aria-labelledby="pageTitle">
+            <p class="eyebrow">A LITTLE ROOM FOR WORDS</p>
+            <h1 id="pageTitle">Poetry <em>&amp;</em> Poems</h1>
+            <p>Choose a page. Settle into a theme. Let the words take their time.</p>
+        </section>
+
+        <section class="collection-cover" id="collectionCover" aria-label="Poetry collection cover">
+            <div class="cover-book" id="coverBook">
+                <div class="cover-pages" aria-hidden="true"></div>
+                <div class="cover-face">
+                    <div class="cover-frame">
+                        <span class="cover-flower" aria-hidden="true">✿</span>
+                        <span class="cover-small-star" aria-hidden="true">✦</span>
+                        <p class="cover-author">SHIVAM GOYAL</p>
+                        <h2>Small worlds,<br><em>held in words.</em></h2>
+                        <span class="cover-rule"></span>
+                        <p class="cover-subtitle">POEMS IN HINDI &amp; ENGLISH</p>
+                        <span class="cover-bottom-ornament" aria-hidden="true">❧</span>
+                    </div>
+                </div>
+            </div>
+            <div class="cover-welcome">
+                <p class="eyebrow">A PERSONAL COLLECTION</p>
+                <h2>Take a breath.<br>Turn a page.</h2>
+                <p>A quiet shelf for poems, memories, and moments that deserve a little room.</p>
+                <p class="cover-page-count"><span id="coverCount">A growing collection</span><span class="cover-count-flower" aria-hidden="true">✿</span></p>
+                <div class="cover-actions">
+                    <button class="open-book-button" id="openBookButton" type="button">Open the book <span aria-hidden="true">↗</span></button>
+                    <button class="browse-book-button" id="browseBookButton" type="button">Browse the pages</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="reader-layout" id="readerLayout" aria-label="Poetry collection" hidden>
+            <aside class="collection-panel">
+                <div class="collection-heading">
+                    <div><p class="eyebrow">THE COLLECTION</p><h2>Pages</h2></div>
+                    <span class="collection-count" id="poemCount">0</span>
+                </div>
+                <p class="collection-intro">Pick a poem to open it on the reading page.</p>
+                <div class="poem-stack" id="poemStack" role="group" aria-label="Poems">
+                    <p class="stack-status" id="stackStatus">Gathering the pages…</p>
+                </div>
+                <div class="collection-footer"><span class="tiny-flower" aria-hidden="true">✿</span><span id="collectionNote">A growing collection</span></div>
+            </aside>
+
+            <div class="reader-main">
+                <div class="reading-tools">
+                    <div class="reading-caption"><span class="reading-signal"></span><span id="readingLabel">ONE PAGE, OPEN</span><button class="cover-return" id="coverReturnButton" type="button">← Cover</button></div>
+                    <div class="reading-options">
+                        <label class="theme-picker" for="readerTheme"><span>Paper</span>
+                            <select id="readerTheme" aria-label="Choose a reading page theme">
+                                <option value="linen">Linen</option>
+                                <option value="rose">Rose garden</option>
+                                <option value="sage">Sage</option>
+                                <option value="night">Twilight</option>
+                            </select>
+                        </label>
+                        <label class="font-picker" for="fontStyle"><span>Fonts</span>
+                            <select id="fontStyle" aria-label="Choose poem typography">
+                                <option value="poetic">Poetic</option>
+                                <option value="modern">Modern</option>
+                            </select>
+                        </label>
+                        <label class="sound-picker" for="soundMode"><span>Sound</span>
+                            <select id="soundMode" aria-label="Choose ambient sound">
+                                <option value="auto">Match mood</option>
+                                <option value="music">Soft music</option>
+                                <option value="wind">Wind</option>
+                                <option value="waterfall">Waterfall</option>
+                                <option value="silence">Silence</option>
+                            </select>
+                        </label>
+                        <label class="size-picker" for="textSize"><span>Text size</span>
+                            <select id="textSize" aria-label="Choose poem text size">
+                                <option value="regular">Regular</option>
+                                <option value="large">Large</option>
+                                <option value="larger">Extra large</option>
+                            </select>
+                        </label>
+                        <button class="contrast-toggle" id="contrastToggle" type="button" aria-pressed="false">Contrast</button>
+                    </div>
+                </div>
+
+                <div class="page-stage" id="pageStage">
+                    <div class="page-shadow" aria-hidden="true"></div>
+                    <article class="single-page" id="singlePage" data-theme="linen" data-font-style="poetic" data-mood="still" data-text-size="regular" aria-live="polite">
+                        <div class="page-grain" aria-hidden="true"></div>
+                        <div class="mood-wash" aria-hidden="true"></div>
+                        <div class="page-edge page-edge-one" aria-hidden="true"></div>
+                        <div class="page-edge page-edge-two" aria-hidden="true"></div>
+                        <div class="page-art" aria-hidden="true">
+                            <svg viewBox="0 0 270 390" role="img" aria-label="Soft botanical flower illustration">
+                                <defs>
+                                    <linearGradient id="stem" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#71866c"/><stop offset="1" stop-color="#9eaa83"/></linearGradient>
+                                    <radialGradient id="petal"><stop stop-color="#fff5df"/><stop offset="1" stop-color="#d89c91"/></radialGradient>
+                                </defs>
+                                <path class="stem" d="M48 372C87 296 153 232 197 133M106 311C77 285 56 280 34 281M134 272C170 271 193 286 210 309M166 203C137 180 119 174 95 179"/>
+                                <path class="leaf" d="M36 282C44 252 74 251 105 297C75 298 50 296 36 282ZM209 311C207 280 181 265 139 269C155 294 182 309 209 311ZM95 180C110 152 139 157 171 202C140 202 113 194 95 180Z"/>
+                                <g class="flower flower-main" transform="translate(202 105)">
+                                    <ellipse rx="17" ry="34" cy="-25"/><ellipse rx="17" ry="34" cy="-25" transform="rotate(60)"/><ellipse rx="17" ry="34" cy="-25" transform="rotate(120)"/>
+                                    <circle r="15" class="flower-center"/>
+                                </g>
+                                <g class="flower flower-small" transform="translate(89 168) scale(.66)">
+                                    <ellipse rx="17" ry="34" cy="-25"/><ellipse rx="17" ry="34" cy="-25" transform="rotate(60)"/><ellipse rx="17" ry="34" cy="-25" transform="rotate(120)"/>
+                                    <circle r="15" class="flower-center"/>
+                                </g>
+                                <g class="flower flower-bud" transform="translate(35 250) scale(.45)">
+                                    <ellipse rx="17" ry="34" cy="-25"/><ellipse rx="17" ry="34" cy="-25" transform="rotate(60)"/><ellipse rx="17" ry="34" cy="-25" transform="rotate(120)"/>
+                                    <circle r="15" class="flower-center"/>
+                                </g>
+                            </svg>
+                        </div>
+                        <div class="page-inner">
+                            <div class="page-heading">
+                                <span class="page-language" id="poemLanguage">A PAGE WAITING</span>
+                                <span class="mood-label" id="poemMood"></span>
+                                <div class="page-owner-tools admin-only">
+                                    <button type="button" class="icon-button" id="editPoemButton" aria-label="Edit selected poem" title="Edit poem">✎</button>
+                                    <button type="button" class="icon-button" id="deletePoemButton" aria-label="Delete selected poem" title="Delete poem">×</button>
+                                </div>
+                            </div>
+                            <div class="poem-copy" id="poemCopy">
+                                <span class="poem-ornament" aria-hidden="true">✳</span>
+                                <p class="poem-kicker" id="poemKicker">A QUIET PLACE</p>
+                                <h2 class="poem-title" id="poemTitle" tabindex="-1">The next page is yours to discover.</h2>
+                                <p class="poem-dedication" id="poemDedication" hidden></p>
+                                <div class="poem-divider"><span>❧</span></div>
+                                <p class="poem-body" id="poemBody">Choose a poem from the collection stack. New pages will appear here as they are published.</p>
+                            </div>
+                            <div class="page-footer">
+                                <span class="page-number" id="pageNumber">—</span>
+                                <time class="poem-date" id="poemDate"></time>
+                                <span class="page-footer-line"></span>
+                                <span class="page-mark" aria-hidden="true">✿</span>
+                            </div>
+                        </div>
+                    </article>
+                    <div class="cloud-transition" id="cloudTransition" aria-hidden="true">
+                        <span class="cloud-cloud cloud-one"></span>
+                        <span class="cloud-cloud cloud-two"></span>
+                        <span class="cloud-cloud cloud-three"></span>
+                        <span class="wind-ribbon wind-ribbon-one"></span>
+                        <span class="wind-ribbon wind-ribbon-two"></span>
+                    </div>
+                </div>
+
+                <div class="page-controls">
+                    <button class="turn-control" id="previousButton" type="button" aria-label="Previous poem">← <span>Previous</span></button>
+                    <span class="page-counter" id="pageCounter">Choose a page</span>
+                    <button class="turn-control" id="nextButton" type="button" aria-label="Next poem"><span>Next</span> →</button>
+                </div>
+                <p class="reader-note" id="readerNote">Choose a soundscape; playback begins after your first interaction.</p>
+            </div>
+        </section>
+    </main>
+
+    <dialog class="editor-dialog" id="poemDialog" aria-labelledby="editorTitle">
+        <form id="poemForm" class="editor-card">
+            <button type="button" class="close-button" id="closeDialog" aria-label="Close editor">×</button>
+            <p class="eyebrow">A NEW LEAF</p>
+            <h2 id="editorTitle">Add a poem</h2>
+            <p class="editor-intro">This page will be published for visitors to read.</p>
+            <label for="poemTitleInput">Title</label>
+            <input id="poemTitleInput" name="title" maxlength="90" placeholder="Name this poem" required>
+            <label for="poemLanguageInput">Language</label>
+            <select id="poemLanguageInput" name="language"><option value="English">English</option><option value="Hindi">हिन्दी (Hindi)</option></select>
+            <label for="poemMoodInput">Mood &amp; atmosphere</label>
+            <select id="poemMoodInput" name="mood"><option value="still">Still — quiet and warm</option><option value="dawn">Dawn — hopeful and golden</option><option value="monsoon">Monsoon — rain and reflection</option><option value="garden">Garden — soft and blooming</option><option value="night">Night — deep and thoughtful</option></select>
+            <label for="poemThemeInput">Page design</label>
+            <select id="poemThemeInput" name="theme"><option value="linen">Linen — warm paper</option><option value="rose">Rose garden</option><option value="sage">Sage — soft green</option><option value="night">Twilight — evening ink</option></select>
+            <label for="poemDedicationInput">Dedication <span class="optional-label">optional</span></label>
+            <input id="poemDedicationInput" name="dedication" maxlength="160" placeholder="For someone, or a moment…">
+            <label for="poemBodyInput">Poem</label>
+            <textarea id="poemBodyInput" name="body" rows="9" maxlength="5000" placeholder="Write your poem in English or हिन्दी…" required></textarea>
+            <p class="form-error" id="formError" role="alert" hidden></p>
+            <div class="editor-actions"><button class="cancel-button" type="button" id="cancelDialog">Cancel</button><button class="save-button" type="submit" id="savePoemButton">Publish page</button></div>
+        </form>
+    </dialog>
+
+    <script type="module" src="poetry.js"></script>
+</body>
+</html>

@@ -4,6 +4,7 @@
     var skip = document.getElementById('logoIntroSkip');
     if (!intro) return;
 
+    var isAdminShortcut = window.location.hash === '#adminEntry';
     var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var timer;
 
@@ -99,7 +100,7 @@
     var seen = false;
     try { seen = sessionStorage.getItem('portfolioLogoIntroSeen') === '1'; } catch (error) {}
 
-    if (seen) {
+    if (seen || isAdminShortcut) {
         intro.hidden = true;
     } else {
         document.body.classList.add('logo-intro-active');
@@ -155,13 +156,15 @@
         }
     }
 
-    getAudioContext();
-    playIntroChime();
+    if (!isAdminShortcut) {
+        getAudioContext();
+        playIntroChime();
 
-    document.addEventListener('pointerdown', function () {
-        playIntroChime();
-    }, { once: true });
-    document.addEventListener('keydown', function () {
-        playIntroChime();
-    }, { once: true });
+        document.addEventListener('pointerdown', function () {
+            playIntroChime();
+        }, { once: true });
+        document.addEventListener('keydown', function () {
+            playIntroChime();
+        }, { once: true });
+    }
 })();
