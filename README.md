@@ -8,8 +8,8 @@ A personal portfolio site that doubles as its own admin-editable CMS — built a
 
 The site is server-rendered by nothing — it's still a static HTML/CSS/JS bundle with no build step, deployed as-is to Netlify. What makes it a "full-stack" app is the data layer sitting underneath it:
 
-- **Firestore** stores the editable content (projects, certificates, awards, uploaded resumes, gallery photos, poems, profile picture).
-- **Cloudinary** hosts every image/PDF a visitor or the owner uploads.
+- **Firestore** stores editable content and metadata (projects, certificates, awards, uploaded resumes, gallery photos, poems, profile picture).
+- **Cloudinary** hosts portfolio images and certificate/award PDFs; **Firebase Storage** hosts downloadable ZIP archives up to 1 GB.
 - **Firebase Authentication** gates a single owner account — signing in reveals the add/upload/delete controls that are otherwise hidden.
 
 Every editable section follows the same pattern: on page load, the site tries to read from Firestore; if that collection is empty or unreachable (offline, first deploy, etc.), the original hard-coded HTML already in the page is shown instead. The static content is never a placeholder to delete — it's the permanent fallback, so the site can never end up blank.
@@ -25,7 +25,7 @@ Every editable section follows the same pattern: on page load, the site tries to
 | Scripting | Vanilla ES5/ES6 JavaScript — no frameworks, no bundler. Firebase's SDK is loaded as native ES modules straight from Google's CDN, so no `npm install` is needed anywhere in this project |
 | **Backend / Database** | **Firebase Firestore** — one collection per content type (`projects`, `certificates`, `awards`, `resumeFiles`, `memories`, `poems`) plus a single `profile/main` document for the profile photo |
 | **Authentication** | **Firebase Authentication** (email/password) — a single owner/admin account, no public sign-up anywhere |
-| **File storage** | **Cloudinary** (unsigned upload preset) — images and PDFs uploaded through the site land here, not in Firestore itself |
+| **File storage** | **Cloudinary** (unsigned upload preset) for images/PDFs; **Firebase Storage** for resumable ZIP uploads (up to 1 GB) |
 | Icons | Font Awesome 6 (CDN) |
 | Fonts | Google Fonts — Poppins (main site), Inter (hobby pages) |
 | Hosting | [Netlify](https://netlify.com) — git-push-to-deploy, no CI pipeline needed |
@@ -41,7 +41,7 @@ There is no separate `/admin` page. The site itself **is** the dashboard:
 
 1. A small lock icon in the footer opens a sign-in modal (Firebase Auth, email/password).
 2. Signing in adds a `body.is-admin` class, which reveals the "Add Project" / "Add Certificate" / "Add Award" / upload-resume / poem-edit / delete controls and the About-page profile photo camera icon — all hidden from regular visitors.
-3. Adding something: any image/PDF is uploaded to Cloudinary first, then a small document (title, description, the Cloudinary URL, etc.) is written to the matching Firestore collection.
+3. Adding something: images/PDFs use Cloudinary, while ZIP archives upload directly to Firebase Storage with progress feedback; a small metadata document is then written to Firestore.
 4. Deleting something: removes the Firestore document. The Firestore Security Rules (see `firestore.rules`) are the actual authorization layer — `read` is public, `write` requires a signed-in account — so the hidden buttons are a UX nicety, not the security boundary.
 5. Firebase Auth persists across every page on the site (including the standalone hobby sub-pages), so signing in once from the footer covers the whole site.
 
@@ -124,8 +124,9 @@ If you fork this and want your own editable content rather than reading from the
 
 1. **Firebase**: create a project at [console.firebase.google.com](https://console.firebase.google.com), enable **Firestore Database** (production mode) and **Authentication → Email/Password**, then add yourself as a user under Authentication → Users. Paste your project's web config into `firebase-config.js`.
 2. **Firestore rules**: paste the contents of `firestore.rules` into Firebase Console → Firestore Database → Rules → Publish.
-3. **Cloudinary**: create a free account at [cloudinary.com](https://cloudinary.com), then create an **unsigned** upload preset (Settings → Upload → Upload presets). Update the `CLOUD_NAME` and `UPLOAD_PRESET` constants in each `JavaScript/data-*.js` file.
-4. Sign in via the footer lock icon with the account you created in step 1, and you're the admin.
+3. **Firebase Storage**: create/enable the project's Storage bucket, then paste `storage.rules` into Firebase Console → Storage → Rules → Publish. ZIP uploads are capped at 1 GB; confirm the project's billing plan, storage quota, and download costs before using large archives.
+4. **Cloudinary**: create a free account at [cloudinary.com](https://cloudinary.com), then create an **unsigned** upload preset (Settings → Upload → Upload presets). Update the `CLOUD_NAME` and `UPLOAD_PRESET` constants in each `JavaScript/data-*.js` file.
+5. Sign in via the footer lock icon with the account you created in step 1, and you're the admin.
 
 ---
 

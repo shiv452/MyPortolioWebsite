@@ -1,7 +1,7 @@
 // =========================================
 // resume.js - Resume download + custom resume upload manager
 // downloadResume() is called form HTML onclick attribute
-// Uploaded resumes persist via Fire-store + Cloudinary; the built-in
+// Uploaded PDFs persist in Firestore and ZIP archives in Firebase Storage; the built-in
 // resumes hard-coded in index.html's <select> are static, not editable.
 // Loaded via dynamic import() from resume.js (kept a classic script so its
 // functions remain reachable from inline onclick="" attributes in HTML).
@@ -19,7 +19,8 @@ async function downloadResume() {
     var selectedOption = select.options[select.selectedIndex];
     var baseName = selectedOption ? selectedOption.textContent.trim() : 'Resume';
     var safeName = baseName.replace(/[\\/:*?"<>|]/g, '-');
-    if (!/\.pdf$/i.test(safeName)) safeName += '.pdf';
+    var fileExtension = selectedOption && selectedOption.dataset.fileType === 'zip' ? '.zip' : '.pdf';
+    if (!/\.(pdf|zip)$/i.test(safeName)) safeName += fileExtension;
 
     function openOrDownload(url, blobUrl) {
         var isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
@@ -74,13 +75,22 @@ function buildResumeOption(p) {
     opt.value = p.fileUrl;
     opt.textContent = p.name;
     opt.dataset.uploaded = '1';
+    opt.dataset.fileType = p.fileType || (/\.zip$/i.test(p.name || '') ? 'zip' : 'pdf');
+    if (p.storagePath) opt.dataset.storagePath = p.storagePath;
     if (p.id) opt.dataset.id = p.id;
     return opt;
 }
 
-// =============== Upload + Delete (Firestore + Cloudinary)
+// =============== Upload + Delete (Firestore + Firebase Storage)
 (function () {
     var sel = document.getElementById('resumeSelect');
+    var uploadInput = document.getElementById('resumeUploadInput');
+    var uploadButton = document.querySelector('.rw-upload-btn');
+    var progressWrap = document.getElementById('resumeUploadProgress');
+    var progressBar = document.getElementById('resumeUploadProgressBar');
+    var progressStatus = document.getElementById('resumeUploadStatus');
+    var cancelButton = document.getElementById('resumeUploadCancel');
+    var activeUploadTask = null;
 
     var hiddenResumes = [];
     try { hiddenResumes = JSON.parse(localStorage.getItem('hiddenStaticResumes') || '[]'); } catch (e) {}
@@ -106,7 +116,6 @@ function buildResumeOption(p) {
     authObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
     syncDeleteBtn();
 
-    var uploadInput = document.getElementById('resumeUploadInput');
     if (uploadInput) {
         uploadInput.addEventListener('change', function (e) {
             if (!document.body.classList.contains('is-admin')) {
@@ -117,20 +126,51 @@ function buildResumeOption(p) {
             var file = e.target.files[0];
             if (!file) return;
             var isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
-            if (!isPdf) {
-                showToast('Please select a PDF file', 'error'); this.value = ''; return;
+            var isZip = file.type === 'application/zip' || /\.zip$/i.test(file.name);
+            if (!isPdf && !isZip) {
+                showToast('Please select a PDF or ZIP file', 'error'); this.value = ''; return;
             }
-            if (file.size > 600 * 1024) {
+            if (isPdf && file.size > 600 * 1024) {
                 showToast('PDF too large (max 600 KB for mobile downloads)', 'error'); this.value = ''; return;
             }
-            var name = file.name.replace(/\.pdf$/i, '');
+            if (isZip && file.size > 1024 * 1024 * 1024) {
+                showToast('ZIP too large (maximum 1 GB)', 'error'); this.value = ''; return;
+            }
+            var name = file.name.replace(/\.(pdf|zip)$/i, '');
+            var input = this;
             this.value = '';
 
+            if (uploadButton) uploadButton.disabled = true;
+            if (input) input.disabled = true;
+            if (progressWrap) progressWrap.hidden = false;
+            if (progressBar) progressBar.value = 0;
+            if (progressStatus) progressStatus.textContent = 'Uploading ' + file.name + '…';
+            if (cancelButton) cancelButton.disabled = true;
             showToast('Uploading "' + name + '"...', 'success');
+
             import('/JavaScript/data-resume.js').then(function (m) {
-                return m.uploadResumeFile(file).then(function (fileUrl) {
-                    return m.addResumeFileDoc({ name: name, fileUrl: fileUrl }).then(function (id) {
-                        return { id: id, name: name, fileUrl: fileUrl };
+                return m.uploadResumeFile(file, function (percent) {
+                    if (progressBar) progressBar.value = percent;
+                    if (progressStatus) progressStatus.textContent = 'Uploading ' + file.name + ' — ' + percent + '%';
+                }, function (task) {
+                    activeUploadTask = task;
+                    if (cancelButton) cancelButton.disabled = false;
+                }).then(function (uploadedFile) {
+                    activeUploadTask = null;
+                    if (cancelButton) cancelButton.disabled = true;
+                    if (progressStatus) progressStatus.textContent = 'Saving file details…';
+                    return m.addResumeFileDoc({
+                        name: name,
+                        fileUrl: uploadedFile.fileUrl,
+                        fileType: uploadedFile.fileType,
+                        storagePath: uploadedFile.storagePath
+                    }).then(function (id) {
+                        return Object.assign({ id: id, name: name }, uploadedFile);
+                    }).catch(function (error) {
+                        if (!uploadedFile.storagePath) throw error;
+                        return m.deleteResumeStorageFile(uploadedFile.storagePath).catch(function () {}).then(function () {
+                            throw error;
+                        });
                     });
                 });
             }).then(function (data) {
@@ -140,14 +180,38 @@ function buildResumeOption(p) {
                     syncDeleteBtn();
                 }
                 showToast('"' + name + '" uploaded - select it and click Download!', 'success');
-            }).catch(function () {
-                showToast('Upload failed - check you are signed in as admin.', 'error');
+            }).catch(function (error) {
+                if (error && error.code === 'storage/canceled') {
+                    showToast('Upload cancelled', 'error');
+                } else if (error && error.code === 'storage/unauthorized') {
+                    showToast('Storage upload denied. Check the Firebase Storage rules.', 'error');
+                } else if (error && error.code === 'storage/bucket-not-found') {
+                    showToast('Firebase Storage is not configured for this project yet.', 'error');
+                } else {
+                    showToast(error && error.message ? error.message : 'Upload failed - check Firebase Storage setup.', 'error');
+                }
+            }).finally(function () {
+                activeUploadTask = null;
+                if (uploadButton) uploadButton.disabled = false;
+                if (input) input.disabled = false;
+                if (progressWrap) progressWrap.hidden = true;
+                if (progressBar) progressBar.value = 0;
+                if (cancelButton) cancelButton.disabled = false;
             });
+        });
+    }
+
+    if (cancelButton) {
+        cancelButton.addEventListener('click', function () {
+            if (activeUploadTask) {
+                cancelButton.disabled = true;
+                activeUploadTask.cancel();
+            }
         });
     }
 })();
 
-//=========== Delete Resume (Firestore + Cloudinary) =======
+//=========== Delete Resume (Firestore + Firebase Storage) =======
 function deleteUploadResume() {
     if (!document.body.classList.contains('is-admin')) {
         showToast('Sign in as admin to delete resumes', 'error');
@@ -164,6 +228,7 @@ function deleteUploadResume() {
 
     var id = opt.dataset.id;
     var isUploaded = opt.dataset.uploaded === '1';
+    var storagePath = opt.dataset.storagePath || '';
 
     if (!isUploaded) {
         import('/JavaScript/data-resume.js')
@@ -179,7 +244,7 @@ function deleteUploadResume() {
 
     if (isUploaded && id) {
         import('/JavaScript/data-resume.js')
-            .then(function (m) { return m.deleteResumeFileDoc(id); })
+            .then(function (m) { return m.deleteResumeFileDoc(id, storagePath); })
             .catch(function () { showToast('Failed to delete on the server - it may reappear on reload.', 'error'); });
     }
 }

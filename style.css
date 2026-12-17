@@ -1506,6 +1506,52 @@ nav .fas {
   color: var(--accent);
   background: rgba(99, 102, 241, 0.05);
 }
+.rw-upload-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.rw-upload-progress {
+  flex: 0 0 100%;
+  display: grid;
+  gap: 8px;
+  margin-top: 2px;
+  padding: 11px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.035);
+}
+.rw-upload-progress[hidden] {
+  display: none;
+}
+.rw-upload-progress-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+.rw-upload-progress progress {
+  width: 100%;
+  height: 9px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 99px;
+  accent-color: var(--accent);
+}
+.rw-upload-cancel {
+  padding: 5px 9px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  color: var(--text);
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+.rw-upload-cancel:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
 
 /* ======== CURSOR LIGHT (section glow that follows cursor) ====== */
 .cursor-light {
