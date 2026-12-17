@@ -22,30 +22,21 @@ async function downloadResume() {
     var fileExtension = selectedOption && selectedOption.dataset.fileType === 'zip' ? '.zip' : '.pdf';
     if (!/\.(pdf|zip)$/i.test(safeName)) safeName += fileExtension;
 
-    function openOrDownload(url, blobUrl) {
-        var isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
-        var isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+    function openOrDownload(url) {
+        var link = document.createElement('a');
+        link.href = url;
+        link.rel = 'noopener noreferrer';
+        link.download = safeName;
+        // Do not set target="_blank": mobile browsers often ignore the
+        // download attribute on a new tab and open the document as a preview.
+        document.body.appendChild(link);
+        link.click();
+        setTimeout(function () { document.body.removeChild(link); }, 100);
 
-        if (isIOS && blobUrl) {
-            var iosLink = document.createElement('a');
-            iosLink.href = blobUrl;
-            iosLink.target = '_blank';
-            iosLink.rel = 'noopener noreferrer';
-            document.body.appendChild(iosLink);
-            iosLink.click();
-            setTimeout(function () { document.body.removeChild(iosLink); }, 100);
-        } else {
-            var link = document.createElement('a');
-            link.href = url;
-            link.rel = 'noopener noreferrer';
-            link.download = safeName;
-            if (isMobile) link.target = '_blank';
-            document.body.appendChild(link);
-            link.click();
-            setTimeout(function () { document.body.removeChild(link); }, 100);
-        }
-
-        showToast('Resume download started', 'success');
+        var isAppleMobile = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+        showToast(isAppleMobile
+            ? 'Download started. If it opens in preview, use Share → Save to Files.'
+            : 'Resume download started', 'success');
     }
 
     if (selected.indexOf('data:application/pdf') === 0) {
@@ -56,7 +47,7 @@ async function downloadResume() {
             for (var i = 0; i < bytes.length; i++) array[i] = bytes.charCodeAt(i);
             var blob = new Blob([array], { type: 'application/pdf' });
             var blobUrl = URL.createObjectURL(blob);
-            openOrDownload(blobUrl, blobUrl);
+            openOrDownload(blobUrl);
             setTimeout(function () { URL.revokeObjectURL(blobUrl); }, 60000);
             return;
         } catch (error) {
@@ -65,7 +56,7 @@ async function downloadResume() {
         }
     }
 
-    openOrDownload(selected, null);
+    openOrDownload(selected);
 }
 
 // Builds a <option> for an uploaded (Firestore-backed) resume - also used
