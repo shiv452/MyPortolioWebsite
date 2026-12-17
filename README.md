@@ -8,7 +8,7 @@ A personal portfolio site that doubles as its own admin-editable CMS — built a
 
 The site is server-rendered by nothing — it's still a static HTML/CSS/JS bundle with no build step, deployed as-is to Netlify. What makes it a "full-stack" app is the data layer sitting underneath it:
 
-- **Firestore** stores the editable content (projects, certificates, awards, uploaded resumes, gallery photos, profile picture).
+- **Firestore** stores the editable content (projects, certificates, awards, uploaded resumes, gallery photos, poems, profile picture).
 - **Cloudinary** hosts every image/PDF a visitor or the owner uploads.
 - **Firebase Authentication** gates a single owner account — signing in reveals the add/upload/delete controls that are otherwise hidden.
 
@@ -23,7 +23,7 @@ Every editable section follows the same pattern: on page load, the site tries to
 | Markup | Semantic HTML5 |
 | Styling | Hand-written CSS3 — custom properties, `backdrop-filter`, CSS Grid/Flexbox, keyframe animations |
 | Scripting | Vanilla ES5/ES6 JavaScript — no frameworks, no bundler. Firebase's SDK is loaded as native ES modules straight from Google's CDN, so no `npm install` is needed anywhere in this project |
-| **Backend / Database** | **Firebase Firestore** — one collection per content type (`projects`, `certificates`, `awards`, `resumeFiles`, `memories`) plus a single `profile/main` document for the profile photo |
+| **Backend / Database** | **Firebase Firestore** — one collection per content type (`projects`, `certificates`, `awards`, `resumeFiles`, `memories`, `poems`) plus a single `profile/main` document for the profile photo |
 | **Authentication** | **Firebase Authentication** (email/password) — a single owner/admin account, no public sign-up anywhere |
 | **File storage** | **Cloudinary** (unsigned upload preset) — images and PDFs uploaded through the site land here, not in Firestore itself |
 | Icons | Font Awesome 6 (CDN) |
@@ -40,7 +40,7 @@ Everything runs on the free tier of every service used (Firebase Spark plan, Clo
 There is no separate `/admin` page. The site itself **is** the dashboard:
 
 1. A small lock icon in the footer opens a sign-in modal (Firebase Auth, email/password).
-2. Signing in adds a `body.is-admin` class, which reveals the "Add Project" / "Add Certificate" / "Add Award" / upload-resume / delete buttons and the About-page profile photo camera icon — all hidden from regular visitors.
+2. Signing in adds a `body.is-admin` class, which reveals the "Add Project" / "Add Certificate" / "Add Award" / upload-resume / poem-edit / delete controls and the About-page profile photo camera icon — all hidden from regular visitors.
 3. Adding something: any image/PDF is uploaded to Cloudinary first, then a small document (title, description, the Cloudinary URL, etc.) is written to the matching Firestore collection.
 4. Deleting something: removes the Firestore document. The Firestore Security Rules (see `firestore.rules`) are the actual authorization layer — `read` is public, `write` requires a signed-in account — so the hidden buttons are a UX nicety, not the security boundary.
 5. Firebase Auth persists across every page on the site (including the standalone hobby sub-pages), so signing in once from the footer covers the whole site.
@@ -71,12 +71,15 @@ There is no separate `/admin` page. The site itself **is** the dashboard:
 │   ├── data-certificates.js                     # Firestore + Cloudinary calls for Certificates
 │   ├── data-awards.js                             # Firestore + Cloudinary calls for Awards
 │   ├── data-profile.js                              # Firestore + Cloudinary calls for the profile photo
+│   ├── data-poems.js                                 # Public poem reads + authenticated Firestore poem editing
 │   ├── resume.js                                      # Resume download + upload (Firestore + Cloudinary)
 │   └── data-resume.js                                   # Firestore + Cloudinary calls for uploaded resumes
 │
 └── MainPage/About/Hobbies/
     ├── Music/                    # Custom audio player + 12 Canvas2D visualizer styles (static, no CMS layer)
     ├── Flower/                     # CSS keyframe flower-growth animation (static, no CMS layer)
+    ├── Games/                    # Game picker with Flip the Bird and a coming-soon shelf
+    ├── Poetry/                   # Single-page 3D poetry reader, stack navigation, themes, admin CRUD
     └── Pictures_Videos/               # "Glimpse of Memories" photo gallery
         ├── memories.html, memories.css  # Spiral-galaxy photo gallery UI, admin-gated add/remove
         └── (inline script + data-memories.js)  # Galaxy renderer, dot physics, Firestore + Cloudinary CRUD
@@ -98,6 +101,8 @@ There is no separate `/admin` page. The site itself **is** the dashboard:
 - **Music player** — custom playback controls + 12 Canvas2D audio-reactive visualizations (static content, no CMS layer)
 - **Flower garden** — CSS keyframe organic-growth animation (static content, no CMS layer)
 - **Photo memories** — hand-built spiral-galaxy Canvas2D background with photos as floating glowing orbs; admin can add/remove photos, which persist via Firestore + Cloudinary alongside the permanent built-in photo set
+- **Games** — a compact game library currently featuring Flip the Bird, with room for future releases
+- **Poetry & poems** — public readers can browse the shared Hindi/English collection, choose a paper theme, and read one illustrated page at a time; authenticated admins can add, edit, and delete poems in Firestore
 
 ---
 

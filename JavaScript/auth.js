@@ -126,3 +126,9 @@ onAuthStateChanged(auth, function (user) {
         });
     }
 })();
+
+// Poetry-page sign-in shortcut: open the modal directly instead of leaving
+// the visitor at the footer anchor after returning from the reader.
+if (window.location.hash === '#adminEntry') {
+    window.setTimeout(function () { openModal('adminLoginModal'); }, 0);
+}
