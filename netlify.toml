@@ -1,6 +1,13 @@
 [build]
   functions = "netlify/functions"
 
+[[headers]]
+  for = "/Documents/*.pdf"
+  [headers.values]
+    Content-Type = "application/pdf"
+    Content-Disposition = "attachment"
+    X-Content-Type-Options = "nosniff"
+
 [[redirects]]
   from = "/*"
   to = "/index.html"

@@ -31,12 +31,40 @@ async function downloadResume() {
         // download attribute on a new tab and open the document as a preview.
         document.body.appendChild(link);
         link.click();
-        setTimeout(function () { document.body.removeChild(link); }, 100);
+        setTimeout(function () { document.body.removeChild(link); }, 1000);
 
         var isAppleMobile = /iPhone|iPad|iPod/i.test(navigator.userAgent);
         showToast(isAppleMobile
-            ? 'Download started. If it opens in preview, use Share → Save to Files.'
+            ? 'If the document opens in preview, use Share → Save to Files.'
             : 'Resume download started', 'success');
+    }
+
+    function downloadPdfBlob(blob) {
+        var isAppleMobile = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+        var file = null;
+        var canSharePdf = false;
+        if (isAppleMobile && typeof File === 'function' && navigator.share && navigator.canShare) {
+            try {
+                file = new File([blob], safeName, { type: 'application/pdf' });
+                canSharePdf = navigator.canShare({ files: [file] });
+            } catch (error) {
+                canSharePdf = false;
+            }
+        }
+        if (canSharePdf) {
+            navigator.share({ files: [file], title: safeName }).then(function () {
+                showToast('Choose “Save to Files” in the share menu to save the PDF.', 'success');
+            }).catch(function (error) {
+                if (error && error.name !== 'AbortError') {
+                    showToast('Could not open the share menu. Try opening the PDF and use Share → Save to Files.', 'error');
+                }
+            });
+            return;
+        }
+
+        var blobUrl = URL.createObjectURL(blob);
+        openOrDownload(blobUrl);
+        setTimeout(function () { URL.revokeObjectURL(blobUrl); }, 5 * 60 * 1000);
     }
 
     if (selected.indexOf('data:application/pdf') === 0) {
@@ -46,9 +74,7 @@ async function downloadResume() {
             var array = new Uint8Array(bytes.length);
             for (var i = 0; i < bytes.length; i++) array[i] = bytes.charCodeAt(i);
             var blob = new Blob([array], { type: 'application/pdf' });
-            var blobUrl = URL.createObjectURL(blob);
-            openOrDownload(blobUrl);
-            setTimeout(function () { URL.revokeObjectURL(blobUrl); }, 60000);
+            downloadPdfBlob(blob);
             return;
         } catch (error) {
             showToast('Unable to open the uploaded PDF', 'error');
