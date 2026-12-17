@@ -916,7 +916,7 @@
                                             <select id="resumeSelect" class="rw-select">
                                                 <option value="">Choose a file&hellip;</option>
                                                 <option value="Documents/ShivamGoyal_APM.pdf">APM Resume</option>
-                                                <option value="Documents/ShivamGoyal_SDET.pdf">SDET QA Resume</option>
+                                                <option value="Documents/Shivam Goyal SDET-QA.pdf">SDET QA Resume</option>
                                                 <option
                                                     value="Documents/Android Controlled Hovercraft for Space Mission.pdf">
                                                     B.E. - Final Year Project Paper</option>
@@ -934,10 +934,17 @@
 
                                         <button class="rw-upload-btn"
                                             onclick="document.getElementById('resumeUploadInput').click()">
-                                            <i class="fas fa-cloud-upload-alt"></i> Upload New Document
+                                            <i class="fas fa-cloud-upload-alt"></i> Upload PDF or ZIP (up to 1 GB)
                                         </button>
 
-                                        <input type="file" id="resumeUploadInput" accept=".pdf" style="display: none;">
+                                        <input type="file" id="resumeUploadInput" accept=".pdf,.zip,application/pdf,application/zip" style="display: none;">
+                                        <div class="rw-upload-progress" id="resumeUploadProgress" hidden>
+                                            <div class="rw-upload-progress-row">
+                                                <span id="resumeUploadStatus" role="status" aria-live="polite">Preparing upload…</span>
+                                                <button class="rw-upload-cancel" id="resumeUploadCancel" type="button">Cancel</button>
+                                            </div>
+                                            <progress id="resumeUploadProgressBar" max="100" value="0" aria-label="Upload progress"></progress>
+                                        </div>
 
                                     </div>
                                 </div>
